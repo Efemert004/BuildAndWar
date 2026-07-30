@@ -1,0 +1,23 @@
+using UnityEngine;
+
+public class GameManager : Singleton<GameManager>
+{
+    [SerializeField] private GridManager gridManager;
+
+    public GridManager Grid => gridManager;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        if (gridManager == null)
+        {
+            gridManager = GetComponent<GridManager>();
+        }
+
+        if (gridManager == null)
+        {
+            gridManager = FindFirstObjectByType<GridManager>();
+        }
+    }
+}

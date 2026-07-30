@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1578d1c013e14378832f5669fbfa304, type: 3}
+  m_Name: BarracksData
+  m_EditorClassIdentifier: BuildAndWar.Runtime::ProductionBuildingData
+  displayName: Barracks
+  icon: {fileID: 3774013527948614892, guid: 3a964571b39a74cec87b8fb133f00d52, type: 3}
+  prefab: {fileID: 4477277996718145171, guid: 8afa9941881744d928fe2306d2711bf5, type: 3}
+  footprintSize: {x: 2, y: 2}
+  maxHealth: 100
+  producibleUnits: []
+  spawnPointOffset: {x: 0, y: -1}

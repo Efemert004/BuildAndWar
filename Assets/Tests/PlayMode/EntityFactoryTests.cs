@@ -1,0 +1,122 @@
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+public class EntityFactoryTests
+{
+    private static void SetPrivateField(object target, string fieldName, object value)
+    {
+        FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
+        field.SetValue(target, value);
+    }
+
+    private GameObject CreateGridWithGameManager(int width, int height)
+    {
+        var go = new GameObject("TestGridManager");
+        var grid = go.AddComponent<GridManager>();
+        grid.width = width;
+        grid.height = height;
+        grid.cellSize = 1f;
+        go.AddComponent<GameManager>();
+
+        return go;
+    }
+
+    private GameObject CreatePlainBuildingTemplate()
+    {
+        var template = new GameObject("PlainBuildingTemplate");
+        template.AddComponent<SpriteRenderer>();
+        template.AddComponent<PlainBuilding>();
+        template.SetActive(false);
+
+        return template;
+    }
+
+    [UnityTest]
+    public IEnumerator CreateBuilding_InstantiatesAtFootprintCenter_AndOccupiesCells()
+    {
+        GameObject gridGO = CreateGridWithGameManager(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        GameObject template = CreatePlainBuildingTemplate();
+        var data = ScriptableObject.CreateInstance<BuildingData>();
+        SetPrivateField(data, "prefab", template);
+        SetPrivateField(data, "footprintSize", new Vector2Int(2, 2));
+        SetPrivateField(data, "maxHealth", 50);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        var building = factory.CreateBuilding(data, new Vector2Int(0, 0));
+
+        Assert.IsNotNull(building);
+        Assert.AreEqual(new Vector3(1f, 1f, 0f), building.transform.position);
+        Assert.IsFalse(grid.IsAreaFree(new Vector2Int(0, 0), new Vector2Int(2, 2)));
+        Assert.IsFalse(grid.IsAreaFree(new Vector2Int(1, 1), new Vector2Int(1, 1)));
+
+        Object.DestroyImmediate(building.gameObject);
+        Object.DestroyImmediate(template);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+    }
+
+    [UnityTest]
+    public IEnumerator Building_Death_FreesOccupiedCells_AndReturnsToPool()
+    {
+        GameObject gridGO = CreateGridWithGameManager(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        GameObject template = CreatePlainBuildingTemplate();
+        var data = ScriptableObject.CreateInstance<BuildingData>();
+        SetPrivateField(data, "prefab", template);
+        SetPrivateField(data, "footprintSize", new Vector2Int(1, 1));
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        var building = factory.CreateBuilding(data, new Vector2Int(3, 3));
+        building.TakeDamage(10);
+
+        yield return null;
+
+        Assert.IsTrue(grid.IsAreaFree(new Vector2Int(3, 3), new Vector2Int(1, 1)));
+        Assert.IsFalse(building.gameObject.activeSelf);
+
+        Object.DestroyImmediate(building.gameObject);
+        Object.DestroyImmediate(template);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+    }
+
+    [UnityTest]
+    public IEnumerator ObjectPoolManager_ReusesReleasedInstance_InsteadOfInstantiatingNew()
+    {
+        GameObject template = CreatePlainBuildingTemplate();
+
+        var poolGO = new GameObject("ObjectPoolManager");
+        var pool = poolGO.AddComponent<ObjectPoolManager>();
+
+        yield return null;
+
+        GameObject first = pool.Get(template, Vector3.zero, Quaternion.identity);
+        pool.Release(first);
+        GameObject second = pool.Get(template, Vector3.one, Quaternion.identity);
+
+        Assert.AreSame(first, second);
+        Assert.AreEqual(Vector3.one, second.transform.position);
+        Assert.IsTrue(second.activeSelf);
+
+        Object.DestroyImmediate(first);
+        Object.DestroyImmediate(template);
+        Object.DestroyImmediate(poolGO);
+    }
+}

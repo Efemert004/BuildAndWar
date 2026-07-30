@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc67a5bfc10364415b1e3bba1ba43c55, type: 3}
+  m_Name: PowerPlantData
+  m_EditorClassIdentifier: BuildAndWar.Runtime::BuildingData
+  displayName: Power planet
+  icon: {fileID: 7620774090373042627, guid: 43e6c0cff82974db6a69c27989a0c68b, type: 3}
+  prefab: {fileID: 1676854030183569099, guid: 177811bc0a4f5492ca104ff1156ac8bb, type: 3}
+  footprintSize: {x: 1, y: 1}
+  maxHealth: 50

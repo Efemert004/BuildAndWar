@@ -1,2 +1,5 @@
 ﻿<Solution>
+  <Project Path="BuildAndWar.Runtime.csproj" />
+  <Project Path="BuildAndWar.PlayModeTests.csproj" />
+  <Project Path="BuildAndWar.EditorTools.csproj" />
 </Solution>
