@@ -4,6 +4,8 @@ public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
 {
     private static T instance;
 
+    public static bool Exists => instance != null;
+
     public static T Instance
     {
         get

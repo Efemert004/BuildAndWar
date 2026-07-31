@@ -5,6 +5,7 @@ using UnityEngine;
 public abstract class Building : MonoBehaviour, ISelectableEntity
 {
     private static readonly Color SelectedTint = new Color(1f, 1f, 0.6f, 1f);
+    private const float VisualScale = 0.5f;
 
     [SerializeField] protected BuildingData data;
 
@@ -47,7 +48,7 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
 
     protected virtual void OnDisable()
     {
-        if (SelectionManager.Instance != null)
+        if (SelectionManager.Exists)
         {
             SelectionManager.Instance.Unregister(this);
         }
@@ -82,7 +83,10 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
         }
 
         spriteRenderer.drawMode = SpriteDrawMode.Sliced;
-        spriteRenderer.size = new Vector2(data.FootprintSize.x * cellSize, data.FootprintSize.y * cellSize);
+        spriteRenderer.size = new Vector2(
+            data.FootprintSize.x * cellSize * VisualScale,
+            data.FootprintSize.y * cellSize * VisualScale
+        );
     }
 
     public void TakeDamage(int amount)

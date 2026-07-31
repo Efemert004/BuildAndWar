@@ -45,7 +45,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
 
     protected virtual void OnDisable()
     {
-        if (SelectionManager.Instance != null)
+        if (SelectionManager.Exists)
         {
             SelectionManager.Instance.Unregister(this);
         }

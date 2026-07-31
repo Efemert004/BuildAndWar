@@ -13,7 +13,7 @@ public class InfoPanelController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (SelectionManager.Instance != null)
+        if (SelectionManager.Exists)
         {
             SelectionManager.Instance.OnSelectionChanged -= HandleSelectionChanged;
         }

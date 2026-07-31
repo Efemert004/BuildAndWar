@@ -156,6 +156,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Grass-3
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 890
+        width: 30
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f0359dd5e46405eae46de492040d27
+      internalID: -1702513236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -174,6 +196,7 @@ TextureImporter:
     nameFileIdTable:
       Grass-1: 6943480079916282496
       Grass-2: 1937640900
+      Grass-3: -1702513236
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
