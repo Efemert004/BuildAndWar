@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -199,7 +200,7 @@ public static class Phase5PanelToggleBuilder
         collapsibleSo.FindProperty("collapsedText").stringValue = ">";
         collapsibleSo.ApplyModifiedPropertiesWithoutUndo();
 
-        toggleButton.onClick.AddListener(collapsible.Toggle);
+        UnityEventTools.AddPersistentListener(toggleButton.onClick, collapsible.Toggle);
     }
 
     private static void BuildInfoPanel(Transform canvasTransform, Font font, GameObject producibleUnitIconPrefab)
@@ -293,7 +294,7 @@ public static class Phase5PanelToggleBuilder
         collapsibleSo.FindProperty("collapsedText").stringValue = "<";
         collapsibleSo.ApplyModifiedPropertiesWithoutUndo();
 
-        toggleButton.onClick.AddListener(collapsible.Toggle);
+        UnityEventTools.AddPersistentListener(toggleButton.onClick, collapsible.Toggle);
     }
 
     private static BuildingData[] LoadAllBuildingData()
