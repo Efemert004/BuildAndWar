@@ -1,15 +1,21 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
 public abstract class Unit : MonoBehaviour, ISelectableEntity
 {
     private static readonly Color SelectedTint = new Color(1f, 1f, 0.6f, 1f);
+    private static readonly Color HitFlashColor = new Color(1f, 0.3f, 0.3f, 1f);
+    private const float HitFlashDuration = 0.12f;
+    private const float VisualScale = 1.5f;
 
     [SerializeField] protected UnitData data;
 
     private SpriteRenderer spriteRenderer;
     private Health health;
+    private bool isSelected;
+    private Coroutine hitFlashRoutine;
 
     public UnitData Data => data;
 
@@ -55,15 +61,19 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
     {
         data = unitData;
         transform.position = worldPosition;
+        isSelected = false;
+        hitFlashRoutine = null;
 
         health = new Health(data.MaxHealth);
         health.OnDeath += HandleDeath;
+        health.OnHealthChanged += HandleDamaged;
 
         if (spriteRenderer == null)
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
+        transform.localScale = Vector3.one * VisualScale;
         spriteRenderer.sprite = data.Icon;
         spriteRenderer.color = Color.white;
     }
@@ -75,12 +85,32 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
 
     public virtual void Select()
     {
+        isSelected = true;
         spriteRenderer.color = SelectedTint;
     }
 
     public virtual void Deselect()
     {
+        isSelected = false;
         spriteRenderer.color = Color.white;
+    }
+
+    private void HandleDamaged(int current, int max)
+    {
+        if (hitFlashRoutine != null)
+        {
+            StopCoroutine(hitFlashRoutine);
+        }
+
+        hitFlashRoutine = StartCoroutine(HitFlashRoutine());
+    }
+
+    private IEnumerator HitFlashRoutine()
+    {
+        spriteRenderer.color = HitFlashColor;
+        yield return new WaitForSeconds(HitFlashDuration);
+        spriteRenderer.color = isSelected ? SelectedTint : Color.white;
+        hitFlashRoutine = null;
     }
 
     protected virtual void HandleDeath()

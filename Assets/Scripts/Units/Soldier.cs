@@ -67,6 +67,7 @@ public class Soldier : Unit, IAttacker
                 continue;
             }
 
+            ProjectileManager.Instance.Spawn(transform.position, targetPosition);
             Attack(target);
             yield return new WaitForSeconds(data.AttackInterval);
         }
