@@ -60,8 +60,17 @@ public class SelectionManager : Singleton<SelectionManager>
             Vector3 worldPoint = mainCamera.ScreenToWorldPoint(Input.mousePosition);
             worldPoint.z = 0f;
 
-            GridManager grid = GameManager.Instance.Grid;
-            soldier.MoveTo(grid.WorldToCell(worldPoint), grid);
+            ISelectableEntity target = FindEntityAt(worldPoint);
+
+            if (target != null && !ReferenceEquals(target, soldier))
+            {
+                soldier.AttackTarget(target);
+            }
+            else
+            {
+                GridManager grid = GameManager.Instance.Grid;
+                soldier.MoveTo(grid.WorldToCell(worldPoint), grid);
+            }
         }
     }
 

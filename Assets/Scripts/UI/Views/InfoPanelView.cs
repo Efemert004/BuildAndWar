@@ -6,19 +6,26 @@ public class InfoPanelView : MonoBehaviour
     [SerializeField] private GameObject root;
     [SerializeField] private Image selectedIcon;
     [SerializeField] private Text selectedName;
+    [SerializeField] private Text selectedHealth;
     [SerializeField] private Transform producibleUnitsRow;
     [SerializeField] private GameObject producibleUnitIconPrefab;
 
-    public void Show(Sprite icon, string displayName)
+    public void Show(Sprite icon, string displayName, int currentHealth, int maxHealth)
     {
         root.SetActive(true);
         selectedIcon.sprite = icon;
         selectedName.text = displayName;
+        UpdateHealth(currentHealth, maxHealth);
     }
 
     public void Hide()
     {
         root.SetActive(false);
+    }
+
+    public void UpdateHealth(int currentHealth, int maxHealth)
+    {
+        selectedHealth.text = $"HP: {currentHealth}/{maxHealth}";
     }
 
     public void ClearProducibleUnits()

@@ -5,6 +5,8 @@ public class InfoPanelController : MonoBehaviour
 {
     [SerializeField] private InfoPanelView view;
 
+    private ISelectableEntity currentEntity;
+
     private void OnEnable()
     {
         SelectionManager.Instance.OnSelectionChanged += HandleSelectionChanged;
@@ -17,10 +19,15 @@ public class InfoPanelController : MonoBehaviour
         {
             SelectionManager.Instance.OnSelectionChanged -= HandleSelectionChanged;
         }
+
+        UnsubscribeHealth();
     }
 
     private void HandleSelectionChanged(ISelectableEntity selected)
     {
+        UnsubscribeHealth();
+        currentEntity = selected;
+
         view.ClearProducibleUnits();
 
         if (selected == null)
@@ -29,7 +36,8 @@ public class InfoPanelController : MonoBehaviour
             return;
         }
 
-        view.Show(selected.Icon, selected.DisplayName);
+        selected.OnHealthChanged += HandleHealthChanged;
+        view.Show(selected.Icon, selected.DisplayName, selected.CurrentHealth, selected.MaxHealth);
 
         if (selected is IUnitProducer producer)
         {
@@ -45,6 +53,20 @@ public class InfoPanelController : MonoBehaviour
                 button.onClick.RemoveAllListeners();
                 button.onClick.AddListener(() => producer.Produce(unitData));
             }
+        }
+    }
+
+    private void HandleHealthChanged(int current, int max)
+    {
+        view.UpdateHealth(current, max);
+    }
+
+    private void UnsubscribeHealth()
+    {
+        if (currentEntity != null)
+        {
+            currentEntity.OnHealthChanged -= HandleHealthChanged;
+            currentEntity = null;
         }
     }
 }
