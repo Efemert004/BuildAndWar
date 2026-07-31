@@ -5,7 +5,7 @@ using UnityEngine;
 public abstract class Building : MonoBehaviour, ISelectableEntity
 {
     private static readonly Color SelectedTint = new Color(1f, 1f, 0.6f, 1f);
-    private const float VisualScale = 0.5f;
+    private const float VisualScale = 1f;
 
     [SerializeField] protected BuildingData data;
 

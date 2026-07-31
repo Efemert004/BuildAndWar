@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 public class BuildingPlacementController : Singleton<BuildingPlacementController>
 {
-    private const float VisualScale = 0.5f;
+    private const float VisualScale = 1f;
 
     private BuildingData pendingData;
     private PlacementGhost ghost;
