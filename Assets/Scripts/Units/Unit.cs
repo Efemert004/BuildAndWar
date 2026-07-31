@@ -8,7 +8,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
     private static readonly Color SelectedTint = new Color(1f, 1f, 0.6f, 1f);
     private static readonly Color HitFlashColor = new Color(1f, 0.3f, 0.3f, 1f);
     private const float HitFlashDuration = 0.12f;
-    private const float VisualScale = 1.5f;
+    private const float VisualScale = 6f;
 
     [SerializeField] protected UnitData data;
 
