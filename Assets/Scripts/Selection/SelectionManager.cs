@@ -54,6 +54,15 @@ public class SelectionManager : Singleton<SelectionManager>
             worldPoint.z = 0f;
             SetSelection(FindEntityAt(worldPoint));
         }
+
+        if (Input.GetMouseButtonDown(1) && Selected is Soldier soldier)
+        {
+            Vector3 worldPoint = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            worldPoint.z = 0f;
+
+            GridManager grid = GameManager.Instance.Grid;
+            soldier.MoveTo(grid.WorldToCell(worldPoint), grid);
+        }
     }
 
     private ISelectableEntity FindEntityAt(Vector3 worldPoint)

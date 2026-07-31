@@ -17,5 +17,8 @@ MonoBehaviour:
   prefab: {fileID: 4477277996718145171, guid: 8afa9941881744d928fe2306d2711bf5, type: 3}
   footprintSize: {x: 2, y: 2}
   maxHealth: 100
-  producibleUnits: []
+  producibleUnits:
+  - {fileID: 11400000, guid: 8eab266756321450dbc1269ad10b45a3, type: 2}
+  - {fileID: 11400000, guid: 2eb64d378eacb400daff866d76b31be6, type: 2}
+  - {fileID: 11400000, guid: d976cb733d58841c1afd1c0a81fac9ed, type: 2}
   spawnPointOffset: {x: 0, y: -1}

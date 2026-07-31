@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bcaeab8fa1cb4ecf8351409587bcd0b, type: 3}
+  m_Name: Soldier3Data
+  m_EditorClassIdentifier: BuildAndWar.Runtime::UnitData
+  displayName: Soldier 3
+  icon: {fileID: -6552279570296835538, guid: d4ee38e17357f4400b81433aff8dc917, type: 3}
+  prefab: {fileID: 746927116318722917, guid: 7a3477415f82f47c8bbf056a54a64e4a, type: 3}
+  maxHealth: 10
+  attackDamage: 2
+  moveSpeed: 2
+  attackRange: 0.75
+  attackInterval: 1
