@@ -71,7 +71,7 @@ public class Projectile : MonoBehaviour
 
         texture.Apply();
 
-        const float desiredWorldSize = 0.05f;
+        const float desiredWorldSize = 0.75f;
         float pixelsPerUnit = size / desiredWorldSize;
 
         cachedSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), pixelsPerUnit);
