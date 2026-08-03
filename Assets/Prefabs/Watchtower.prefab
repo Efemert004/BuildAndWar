@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7777777777777777}
   - component: {fileID: 8888888888888888}
   m_Layer: 0
-  m_Name: EnemyOutpost
+  m_Name: Watchtower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -104,4 +104,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdf92e63e43bb48fda426a80a02fd648, type: 3}
   m_Name:
   m_EditorClassIdentifier: BuildAndWar.Runtime::PlainBuilding
-  data: {fileID: 11400000, guid: 257411c3306c442aa59abdb88f6447c4, type: 2}
+  data: {fileID: 11400000, guid: 9f71a9343a404f998ef7c794a4313133, type: 2}

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(UnitMover))]
-public class Soldier : Unit, IAttacker
+public class Soldier : Unit, IAttacker, ICommandable
 {
     private UnitMover mover;
     private Coroutine attackRoutine;
@@ -25,11 +25,6 @@ public class Soldier : Unit, IAttacker
     public void AttackTarget(ISelectableEntity target)
     {
         if (target == null || ReferenceEquals(target, this))
-        {
-            return;
-        }
-
-        if (target.Faction == Faction)
         {
             return;
         }

@@ -19,5 +19,8 @@ public class GameManager : Singleton<GameManager>
         {
             gridManager = FindFirstObjectByType<GridManager>();
         }
+
+        // Forces creation now; nothing else touches this singleton before its own Update loop needs to run.
+        _ = PlayerCommandController.Instance;
     }
 }

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc67a5bfc10364415b1e3bba1ba43c55, type: 3}
-  m_Name: EnemyOutpostData
+  m_Name: WatchtowerData
   m_EditorClassIdentifier: BuildAndWar.Runtime::BuildingData
-  displayName: Enemy Outpost
-  icon: {fileID: -5578055953743998574, guid: 9b6da1432129c45848c1cc51e6c1b793, type: 3}
-  prefab: {fileID: 5555555555555555, guid: 1780c0facf5d47b3b7d92c593e9ab924, type: 3}
-  footprintSize: {x: 8, y: 4}
-  maxHealth: 50
+  displayName: Watchtower
+  icon: {fileID: 7913028209807826315, guid: 0fb7f9e82018f4d1d97a58fbdb0504be, type: 3}
+  prefab: {fileID: 5555555555555555, guid: d9cdb257d607485b92143a20feeb7237, type: 3}
+  footprintSize: {x: 4, y: 4}
+  maxHealth: 75
   tint: {r: 1, g: 1, b: 1, a: 1}
-  faction: 1
+  faction: 0
