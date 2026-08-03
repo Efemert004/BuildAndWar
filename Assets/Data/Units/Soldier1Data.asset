@@ -17,6 +17,6 @@ MonoBehaviour:
   prefab: {fileID: 746927116318722917, guid: 7a3477415f82f47c8bbf056a54a64e4a, type: 3}
   maxHealth: 10
   attackDamage: 10
-  moveSpeed: 2
-  attackRange: 0.75
+  moveSpeed: 7
+  attackRange: 8
   attackInterval: 1

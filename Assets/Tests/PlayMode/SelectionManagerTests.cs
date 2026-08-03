@@ -16,6 +16,7 @@ public class SelectionManagerTests
         public int CurrentHealth => 10;
         public int MaxHealth => 10;
         public bool IsDead => false;
+        public Faction Faction => Faction.Player;
 
         public event System.Action<int, int> OnHealthChanged { add { } remove { } }
         public event System.Action OnDeath { add { } remove { } }

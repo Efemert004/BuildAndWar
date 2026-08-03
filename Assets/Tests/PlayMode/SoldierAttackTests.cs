@@ -15,6 +15,7 @@ public class SoldierAttackTests
         public bool IsDead => currentHealth <= 0;
         public Sprite Icon => null;
         public string DisplayName => "FakeTarget";
+        public Faction Faction => Faction.Enemy;
         public Vector3 Position;
         public Bounds WorldBounds => new Bounds(Position, Vector3.one * 0.1f);
 

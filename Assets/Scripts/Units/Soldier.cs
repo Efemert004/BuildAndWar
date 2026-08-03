@@ -29,6 +29,11 @@ public class Soldier : Unit, IAttacker
             return;
         }
 
+        if (target.Faction == Faction)
+        {
+            return;
+        }
+
         mover.Stop();
         StopAttacking();
         attackRoutine = StartCoroutine(AttackRoutine(target));

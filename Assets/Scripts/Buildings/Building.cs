@@ -28,6 +28,7 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
     public Sprite Icon => data.Icon;
     public string DisplayName => data.DisplayName;
     public Bounds WorldBounds => spriteRenderer.bounds;
+    public Faction Faction => data.Faction;
 
     public event Action<int, int> OnHealthChanged
     {
@@ -78,7 +79,7 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
 
         transform.localScale = Vector3.one;
         spriteRenderer.sprite = data.Icon;
-        spriteRenderer.color = Color.white;
+        spriteRenderer.color = data.Tint;
 
         ApplyFootprintSize(gridManager.cellSize);
     }
@@ -111,7 +112,7 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
     public virtual void Deselect()
     {
         isSelected = false;
-        spriteRenderer.color = Color.white;
+        spriteRenderer.color = data.Tint;
     }
 
     private void HandleDamaged(int current, int max)
@@ -128,12 +129,15 @@ public abstract class Building : MonoBehaviour, ISelectableEntity
     {
         spriteRenderer.color = HitFlashColor;
         yield return new WaitForSeconds(HitFlashDuration);
-        spriteRenderer.color = isSelected ? SelectedTint : Color.white;
+        spriteRenderer.color = isSelected ? SelectedTint : data.Tint;
         hitFlashRoutine = null;
     }
 
     protected virtual void HandleDeath()
     {
+        float diameter = Mathf.Max(data.FootprintSize.x, data.FootprintSize.y) * grid.cellSize;
+        ExplosionManager.Instance.Spawn(transform.position, diameter);
+
         grid.Occupancy.FreeArea(OriginCell, data.FootprintSize);
         ObjectPoolManager.Instance.Release(gameObject);
     }

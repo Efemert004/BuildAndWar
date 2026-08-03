@@ -9,6 +9,9 @@ public class GroundGenerator : MonoBehaviour
     [Header("Oluşturulan Hücrelerin Düzeni")]
     [SerializeField] private Transform groundParent;
 
+    [Header("Aspect Ratio Kenar Doldurma")]
+    [SerializeField] private int marginCells = 20;
+
     private void Start()
     {
         GenerateGround();
@@ -33,9 +36,11 @@ public class GroundGenerator : MonoBehaviour
         // Daha önce oluşturulmuş hücreler varsa temizle.
         ClearOldGround();
 
-        for (int x = 0; x < gridManager.width; x++)
+        // Kamera farklı aspect ratio'larda oyun alanının dışını görebildiği için,
+        // zemin gerçek grid sınırlarının marginCells kadar dışına taşırılır.
+        for (int x = -marginCells; x < gridManager.width + marginCells; x++)
         {
-            for (int y = 0; y < gridManager.height; y++)
+            for (int y = -marginCells; y < gridManager.height + marginCells; y++)
             {
                 Vector2Int cellPosition = new Vector2Int(x, y);
 

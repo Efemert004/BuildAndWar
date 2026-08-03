@@ -26,6 +26,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
     public Sprite Icon => data.Icon;
     public string DisplayName => data.DisplayName;
     public Bounds WorldBounds => spriteRenderer.bounds;
+    public Faction Faction => data.Faction;
 
     public event Action<int, int> OnHealthChanged
     {
@@ -75,7 +76,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
 
         transform.localScale = Vector3.one * VisualScale;
         spriteRenderer.sprite = data.Icon;
-        spriteRenderer.color = Color.white;
+        spriteRenderer.color = data.Tint;
     }
 
     public void TakeDamage(int amount)
@@ -92,7 +93,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
     public virtual void Deselect()
     {
         isSelected = false;
-        spriteRenderer.color = Color.white;
+        spriteRenderer.color = data.Tint;
     }
 
     private void HandleDamaged(int current, int max)
@@ -109,7 +110,7 @@ public abstract class Unit : MonoBehaviour, ISelectableEntity
     {
         spriteRenderer.color = HitFlashColor;
         yield return new WaitForSeconds(HitFlashDuration);
-        spriteRenderer.color = isSelected ? SelectedTint : Color.white;
+        spriteRenderer.color = isSelected ? SelectedTint : data.Tint;
         hitFlashRoutine = null;
     }
 

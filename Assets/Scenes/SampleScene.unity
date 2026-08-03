@@ -996,6 +996,8 @@ MonoBehaviour:
   buildings:
   - {fileID: 11400000, guid: 9aba2be34111a40d49ca33ee87d3a617, type: 2}
   - {fileID: 11400000, guid: e29cb3f3dae4e4abda8c0d445fb22b42, type: 2}
+  - {fileID: 11400000, guid: 5e30c06a2d4d46a38bb1f4da923823cc, type: 2}
+  - {fileID: 11400000, guid: 257411c3306c442aa59abdb88f6447c4, type: 2}
 --- !u!114 &903516774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1351,6 +1353,7 @@ MonoBehaviour:
   gridManager: {fileID: 1764365299}
   groundCellPrefab: {fileID: 6957376964556502652, guid: 392036f63aa51422b868221413ec7ce8, type: 3}
   groundParent: {fileID: 1399547122}
+  marginCells: 20
 --- !u!4 &998611780
 Transform:
   m_ObjectHideFlags: 0

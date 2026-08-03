@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1578d1c013e14378832f5669fbfa304, type: 3}
+  m_Name: EnemyBarracksData
+  m_EditorClassIdentifier: BuildAndWar.Runtime::ProductionBuildingData
+  displayName: Enemy Barracks
+  icon: {fileID: -6124865189867662741, guid: 999d46233ea7949989a00faf2ed9fda8, type: 3}
+  prefab: {fileID: 1111111111111111, guid: 815b02e7c850407abc9753d14fded2cc, type: 3}
+  footprintSize: {x: 8, y: 8}
+  maxHealth: 100
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  faction: 1
+  producibleUnits:
+  - {fileID: 11400000, guid: 648eebb1c58a48c1bd028ffa0faebb98, type: 2}
+  - {fileID: 11400000, guid: 4388c09dd54448b4ba1cf220d53f9538, type: 2}
+  - {fileID: 11400000, guid: 357fd2c22f26463bab1bc49cb1ef437f, type: 2}
+  spawnPointOffset: {x: 0, y: -6}

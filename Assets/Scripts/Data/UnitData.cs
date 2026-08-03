@@ -17,6 +17,12 @@ public class UnitData : ScriptableObject
     [SerializeField] private float attackRange = 0.75f;
     [SerializeField] private float attackInterval = 1f;
 
+    [Header("Görsel")]
+    [SerializeField] private Color tint = Color.white;
+
+    [Header("Taraf")]
+    [SerializeField] private Faction faction = Faction.Player;
+
     public string DisplayName => displayName;
     public Sprite Icon => icon;
     public GameObject Prefab => prefab;
@@ -25,4 +31,6 @@ public class UnitData : ScriptableObject
     public float MoveSpeed => moveSpeed;
     public float AttackRange => attackRange;
     public float AttackInterval => attackInterval;
+    public Color Tint => tint;
+    public Faction Faction => faction;
 }
