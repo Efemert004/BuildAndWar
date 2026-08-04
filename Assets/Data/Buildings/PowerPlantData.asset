@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc67a5bfc10364415b1e3bba1ba43c55, type: 3}
   m_Name: PowerPlantData
   m_EditorClassIdentifier: BuildAndWar.Runtime::BuildingData
-  displayName: Power planet
+  displayName: Power Plant
   icon: {fileID: 7620774090373042627, guid: 43e6c0cff82974db6a69c27989a0c68b, type: 3}
   prefab: {fileID: 1676854030183569099, guid: 177811bc0a4f5492ca104ff1156ac8bb, type: 3}
   footprintSize: {x: 8, y: 4}
