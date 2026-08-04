@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class GroundGenerator : MonoBehaviour
 {
@@ -11,6 +12,9 @@ public class GroundGenerator : MonoBehaviour
 
     [Header("Aspect Ratio Kenar Doldurma")]
     [SerializeField] private int marginCells = 20;
+
+    private Tilemap tilemap;
+    private Tile groundTile;
 
     private void Start()
     {
@@ -33,40 +37,74 @@ public class GroundGenerator : MonoBehaviour
             return;
         }
 
-        // Daha önce oluşturulmuş hücreler varsa temizle.
-        ClearOldGround();
+        Transform tilemapHost = groundParent != null ? groundParent : transform;
+        EnsureTilemap(tilemapHost);
 
         // Kamera farklı aspect ratio'larda oyun alanının dışını görebildiği için,
         // zemin gerçek grid sınırlarının marginCells kadar dışına taşırılır.
-        for (int x = -marginCells; x < gridManager.width + marginCells; x++)
+        int minX = -marginCells;
+        int maxX = gridManager.width + marginCells;
+        int minY = -marginCells;
+        int maxY = gridManager.height + marginCells;
+
+        int columns = maxX - minX;
+        int rows = maxY - minY;
+
+        var positions = new Vector3Int[columns * rows];
+        var tiles = new TileBase[positions.Length];
+
+        int index = 0;
+        for (int x = minX; x < maxX; x++)
         {
-            for (int y = -marginCells; y < gridManager.height + marginCells; y++)
+            for (int y = minY; y < maxY; y++)
             {
-                Vector2Int cellPosition = new Vector2Int(x, y);
-
-                Vector3 worldPosition =
-                    gridManager.CellToWorldCenter(cellPosition);
-
-                Instantiate(
-                    groundCellPrefab,
-                    worldPosition,
-                    Quaternion.identity,
-                    groundParent
-                );
+                positions[index] = new Vector3Int(x, y, 0);
+                tiles[index] = groundTile;
+                index++;
             }
         }
+
+        // Tek bir Tilemap üzerinden toplu atama: binlerce ayrı GameObject
+        // Instantiate etmek yerine tüm zemini bir avuç draw call'da render eder.
+        tilemap.ClearAllTiles();
+        tilemap.SetTiles(positions, tiles);
     }
 
-    private void ClearOldGround()
+    private void EnsureTilemap(Transform tilemapHost)
     {
-        if (groundParent == null)
+        Grid grid = tilemapHost.GetComponent<Grid>();
+        if (grid == null)
         {
-            return;
+            grid = tilemapHost.gameObject.AddComponent<Grid>();
         }
 
-        for (int i = groundParent.childCount - 1; i >= 0; i--)
+        grid.cellSize = new Vector3(gridManager.cellSize, gridManager.cellSize, 1f);
+
+        tilemap = tilemapHost.GetComponent<Tilemap>();
+        if (tilemap == null)
         {
-            Destroy(groundParent.GetChild(i).gameObject);
+            tilemap = tilemapHost.gameObject.AddComponent<Tilemap>();
+        }
+
+        TilemapRenderer tilemapRenderer = tilemapHost.GetComponent<TilemapRenderer>();
+        if (tilemapRenderer == null)
+        {
+            tilemapRenderer = tilemapHost.gameObject.AddComponent<TilemapRenderer>();
+        }
+
+        SpriteRenderer templateRenderer = groundCellPrefab.GetComponent<SpriteRenderer>();
+        tilemapRenderer.sortingLayerID = templateRenderer.sortingLayerID;
+        tilemapRenderer.sortingOrder = templateRenderer.sortingOrder;
+
+        // Tilemap'in hücre merkezleri GridManager.CellToWorldCenter ile birebir
+        // örtüşsün diye host, grid'in gerçek dünya orijinine taşınır.
+        Vector2 origin = gridManager.OriginPosition;
+        tilemapHost.position = new Vector3(origin.x, origin.y, tilemapHost.position.z);
+
+        if (groundTile == null)
+        {
+            groundTile = ScriptableObject.CreateInstance<Tile>();
+            groundTile.sprite = templateRenderer.sprite;
         }
     }
 }

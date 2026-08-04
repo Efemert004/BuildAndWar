@@ -10,6 +10,8 @@ public class GridManager : MonoBehaviour
     [Header("Grid Başlangıç Noktası")]
     [SerializeField] private Vector2 originPosition = Vector2.zero;
 
+    public Vector2 OriginPosition => originPosition;
+
     public GridOccupancyMap Occupancy { get; } = new GridOccupancyMap();
 
     public bool IsInBounds(Vector2Int cell)
