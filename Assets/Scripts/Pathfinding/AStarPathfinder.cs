@@ -18,7 +18,7 @@ public static class AStarPathfinder
         new Vector2Int(-1, -1)
     };
 
-    public static List<Vector2Int> FindPath(GridManager grid, Vector2Int start, Vector2Int goal)
+    public static List<Vector2Int> FindPath(GridManager grid, Vector2Int start, Vector2Int goal, int clearance = 0)
     {
         if (!grid.IsInBounds(start) || !grid.IsInBounds(goal))
         {
@@ -49,7 +49,7 @@ public static class AStarPathfinder
             {
                 Vector2Int neighborCell = current.Cell + dir;
 
-                if (closedSet.Contains(neighborCell) || !IsWalkable(grid, neighborCell))
+                if (closedSet.Contains(neighborCell) || !IsWalkable(grid, neighborCell, clearance))
                 {
                     continue;
                 }
@@ -58,8 +58,8 @@ public static class AStarPathfinder
 
                 if (isDiagonal)
                 {
-                    bool cornerA = !IsWalkable(grid, current.Cell + new Vector2Int(dir.x, 0));
-                    bool cornerB = !IsWalkable(grid, current.Cell + new Vector2Int(0, dir.y));
+                    bool cornerA = !IsWalkable(grid, current.Cell + new Vector2Int(dir.x, 0), clearance);
+                    bool cornerB = !IsWalkable(grid, current.Cell + new Vector2Int(0, dir.y), clearance);
 
                     if (cornerA || cornerB)
                     {
@@ -91,9 +91,40 @@ public static class AStarPathfinder
         return null;
     }
 
-    private static bool IsWalkable(GridManager grid, Vector2Int cell)
+    public static bool IsPathClear(GridManager grid, List<Vector2Int> path, int fromIndex, int clearance)
     {
-        return grid.IsInBounds(cell) && !grid.Occupancy.IsCellOccupied(cell);
+        for (int i = fromIndex; i < path.Count; i++)
+        {
+            if (!IsWalkable(grid, path[i], clearance))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsWalkable(GridManager grid, Vector2Int cell, int clearance)
+    {
+        if (!grid.IsInBounds(cell))
+        {
+            return false;
+        }
+
+        for (int dx = -clearance; dx <= clearance; dx++)
+        {
+            for (int dy = -clearance; dy <= clearance; dy++)
+            {
+                Vector2Int neighbor = cell + new Vector2Int(dx, dy);
+
+                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupied(neighbor))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private static float Heuristic(Vector2Int a, Vector2Int b)

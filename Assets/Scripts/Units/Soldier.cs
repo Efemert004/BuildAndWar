@@ -62,8 +62,8 @@ public class Soldier : Unit, IAttacker, ICommandable
 
             if (distance > AttackRange)
             {
-                transform.position = Vector3.MoveTowards(transform.position, targetPosition, data.MoveSpeed * Time.deltaTime);
-                yield return null;
+                mover.MoveTowards(targetPosition, data.MoveSpeed);
+                yield return new WaitForFixedUpdate();
                 continue;
             }
 

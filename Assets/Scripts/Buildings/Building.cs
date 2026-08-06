@@ -7,6 +7,7 @@ public abstract class Building : SelectableDamageableEntity
     [SerializeField] protected BuildingData data;
 
     private GridManager grid;
+    private BoxCollider2D bodyCollider;
 
     public BuildingData Data => data;
     public Vector2Int OriginCell { get; private set; }
@@ -29,6 +30,11 @@ public abstract class Building : SelectableDamageableEntity
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
+        if (bodyCollider == null)
+        {
+            bodyCollider = GetComponent<BoxCollider2D>();
+        }
+
         transform.localScale = Vector3.one;
         spriteRenderer.sprite = data.Icon;
         spriteRenderer.color = data.Tint;
@@ -48,6 +54,11 @@ public abstract class Building : SelectableDamageableEntity
             data.FootprintSize.x * cellSize * VisualScale,
             data.FootprintSize.y * cellSize * VisualScale
         );
+
+        if (bodyCollider != null)
+        {
+            bodyCollider.size = spriteRenderer.size;
+        }
     }
 
     protected override void HandleDeath()

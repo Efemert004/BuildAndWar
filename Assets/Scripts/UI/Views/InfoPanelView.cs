@@ -7,15 +7,17 @@ public class InfoPanelView : MonoBehaviour
     [SerializeField] private Image selectedIcon;
     [SerializeField] private Text selectedName;
     [SerializeField] private Text selectedHealth;
+    [SerializeField] private Text selectedAttack;
     [SerializeField] private Transform producibleUnitsRow;
     [SerializeField] private GameObject producibleUnitIconPrefab;
 
-    public void Show(Sprite icon, string displayName, int currentHealth, int maxHealth)
+    public void Show(Sprite icon, string displayName, int currentHealth, int maxHealth, int? attackDamage)
     {
         root.SetActive(true);
         selectedIcon.sprite = icon;
         selectedName.text = displayName;
         UpdateHealth(currentHealth, maxHealth);
+        UpdateAttack(attackDamage);
     }
 
     public void Hide()
@@ -26,6 +28,15 @@ public class InfoPanelView : MonoBehaviour
     public void UpdateHealth(int currentHealth, int maxHealth)
     {
         selectedHealth.text = $"HP: {currentHealth}/{maxHealth}";
+    }
+
+    public void UpdateAttack(int? attackDamage)
+    {
+        selectedAttack.gameObject.SetActive(attackDamage.HasValue);
+        if (attackDamage.HasValue)
+        {
+            selectedAttack.text = $"Attack: {attackDamage.Value}";
+        }
     }
 
     public void ClearProducibleUnits()

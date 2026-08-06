@@ -37,7 +37,8 @@ public class InfoPanelController : MonoBehaviour
         }
 
         selected.OnHealthChanged += HandleHealthChanged;
-        view.Show(selected.Icon, selected.DisplayName, selected.CurrentHealth, selected.MaxHealth);
+        int? attackDamage = selected is IAttacker attacker ? attacker.AttackDamage : null;
+        view.Show(selected.Icon, selected.DisplayName, selected.CurrentHealth, selected.MaxHealth, attackDamage);
 
         if (selected is IUnitProducer producer)
         {
