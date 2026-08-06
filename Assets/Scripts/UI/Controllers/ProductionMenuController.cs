@@ -7,19 +7,13 @@ public class ProductionMenuController : MonoBehaviour
 
     private void Start()
     {
-        Populate();
+        scrollView.Initialize(buildings.Length, BindItem);
     }
 
-    private void Populate()
+    private void BindItem(GameObject itemGO, int index)
     {
-        scrollView.Clear();
-
-        for (int i = 0; i < buildings.Length; i++)
-        {
-            BuildingData data = buildings[i];
-            GameObject itemGO = scrollView.Populate(i);
-            ProductionMenuItemView view = itemGO.GetComponent<ProductionMenuItemView>();
-            view.Bind(data, () => BuildingPlacementController.Instance.BeginPlacement(data));
-        }
+        BuildingData data = buildings[index];
+        ProductionMenuItemView view = itemGO.GetComponent<ProductionMenuItemView>();
+        view.Bind(data, () => BuildingPlacementController.Instance.BeginPlacement(data));
     }
 }

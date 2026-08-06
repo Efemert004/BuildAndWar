@@ -10,6 +10,8 @@ public class GameManager : Singleton<GameManager>
     {
         base.Awake();
 
+        Application.targetFrameRate = 60;
+
         if (gridManager == null)
         {
             gridManager = GetComponent<GridManager>();
