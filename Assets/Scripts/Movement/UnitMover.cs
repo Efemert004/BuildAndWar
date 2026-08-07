@@ -93,6 +93,71 @@ public class UnitMover : MonoBehaviour
         moveRoutine = StartCoroutine(FollowPathRoutine(path, targetCell, grid, moveSpeed, clearance));
     }
 
+    // Targets a cell that is unwalkable (a unit/building occupies it), so unlike MoveTo the goal
+    // itself can't be pathed to - find the nearest walkable cell within attack range instead.
+    // Returns false if no such cell is reachable (e.g. range is smaller than the grid resolution
+    // allows, or the target is fully walled in) - the caller should fall back to a direct approach.
+    public bool MoveTowardRange(Vector3 targetWorldPosition, GridManager grid, float moveSpeed, float range)
+    {
+        occupancyGrid = grid;
+        int clearance = ClearanceCells(grid.cellSize);
+        Vector2Int start = grid.WorldToCell(transform.position);
+
+        ReleaseCell();
+        bool hasApproachCell = TryFindApproachCell(grid, targetWorldPosition, range, clearance, out Vector2Int approachCell);
+        List<Vector2Int> path = hasApproachCell ? AStarPathfinder.FindPath(grid, start, approachCell, clearance) : null;
+        OccupyFootprint(start);
+
+        if (path == null || path.Count == 0)
+        {
+            return false;
+        }
+
+        Stop();
+        moveRoutine = StartCoroutine(FollowPathRoutine(path, approachCell, grid, moveSpeed, clearance));
+        return true;
+    }
+
+    private bool TryFindApproachCell(GridManager grid, Vector3 targetWorldPosition, float range, int clearance, out Vector2Int approachCell)
+    {
+        Vector2Int targetCell = grid.WorldToCell(targetWorldPosition);
+        Vector2Int selfCell = grid.WorldToCell(transform.position);
+        int searchRadius = Mathf.CeilToInt(range / grid.cellSize) + clearance + 2;
+
+        approachCell = targetCell;
+        float bestDistanceSqr = float.MaxValue;
+        bool found = false;
+
+        for (int dx = -searchRadius; dx <= searchRadius; dx++)
+        {
+            for (int dy = -searchRadius; dy <= searchRadius; dy++)
+            {
+                Vector2Int candidate = targetCell + new Vector2Int(dx, dy);
+
+                if (!grid.IsInBounds(candidate) || !AStarPathfinder.IsWalkable(grid, candidate, clearance))
+                {
+                    continue;
+                }
+
+                if (Vector3.Distance(grid.CellToWorldCenter(candidate), targetWorldPosition) > range)
+                {
+                    continue;
+                }
+
+                float distanceSqr = (candidate - selfCell).sqrMagnitude;
+
+                if (distanceSqr < bestDistanceSqr)
+                {
+                    bestDistanceSqr = distanceSqr;
+                    approachCell = candidate;
+                    found = true;
+                }
+            }
+        }
+
+        return found;
+    }
+
     private List<Vector2Int> FindPathIgnoringSelf(GridManager grid, Vector2Int targetCell, int clearance)
     {
         Vector2Int start = grid.WorldToCell(transform.position);
@@ -151,6 +216,11 @@ public class UnitMover : MonoBehaviour
                     break;
                 }
 
+                // Must yield even after a successful recompute: if something now blocks our
+                // own start cell's clearance ring (e.g. a building placed next to us), the new
+                // path is still "blocked" at index 0 every time we re-check it here -
+                // recomputing forever without yielding pegs the main thread indefinitely.
+                yield return new WaitForFixedUpdate();
                 continue;
             }
 

@@ -70,4 +70,42 @@ public class UnitMoverTests
         Object.DestroyImmediate(gridGO);
         Object.DestroyImmediate(unitGO);
     }
+
+    [UnityTest]
+    [Timeout(5000)]
+    public IEnumerator MoveTo_ObstacleBlocksOwnClearanceRingMidMove_KeepsYieldingInsteadOfHanging()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        // Needs a real footprint/clearance (like the Soldier prefab has) for this repro: a
+        // 1-cell clearance ring means an obstacle *adjacent* to (not just on top of) the unit's
+        // own cell still makes AStarPathfinder.IsWalkable(start) false, even after the unit's
+        // own ReleaseCell() correctly frees its own exact footprint cell.
+        var unitGO = new GameObject("Unit", typeof(BoxCollider2D));
+        unitGO.GetComponent<BoxCollider2D>().size = new Vector2(1.2f, 1.2f);
+        var mover = unitGO.AddComponent<UnitMover>();
+        unitGO.transform.position = grid.CellToWorldCenter(new Vector2Int(5, 5));
+
+        mover.MoveTo(new Vector2Int(9, 5), grid, 2f);
+        yield return null;
+
+        // Simulate a building placed adjacent to the unit's current cell mid-move - the
+        // resulting re-path always finds the start cell's clearance ring "blocked", so this
+        // used to spin forever with no yield and freeze the whole editor (see
+        // UnitMover.FollowPathRoutine's re-path branch).
+        Vector2Int currentCell = grid.WorldToCell(unitGO.transform.position);
+        grid.Occupancy.OccupyArea(currentCell + new Vector2Int(1, 0), Vector2Int.one);
+
+        for (int i = 0; i < 30; i++)
+        {
+            yield return null;
+        }
+
+        // Reaching this line at all (the test runner never hung) is the actual assertion.
+        Assert.Pass();
+
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(unitGO);
+    }
 }

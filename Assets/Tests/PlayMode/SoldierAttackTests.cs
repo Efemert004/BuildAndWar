@@ -63,6 +63,17 @@ public class SoldierAttackTests
         field.SetValue(target, value);
     }
 
+    private GridManager CreateGrid(int width, int height)
+    {
+        var go = new GameObject("TestGrid");
+        var grid = go.AddComponent<GridManager>();
+        grid.width = width;
+        grid.height = height;
+        grid.cellSize = 1f;
+
+        return grid;
+    }
+
     private Soldier CreateSoldier(int damage, float range, float moveSpeed, float attackInterval, Vector3 position)
     {
         var go = new GameObject("Soldier", typeof(SpriteRenderer), typeof(UnitMover), typeof(Soldier));
@@ -85,24 +96,27 @@ public class SoldierAttackTests
     [UnityTest]
     public IEnumerator AttackTarget_InRange_DealsDamageImmediately()
     {
+        GridManager grid = CreateGrid(10, 10);
         Soldier soldier = CreateSoldier(damage: 4, range: 1f, moveSpeed: 2f, attackInterval: 1f, position: Vector3.zero);
         var target = new FakeTarget(10, Vector3.zero);
 
-        soldier.AttackTarget(target);
+        soldier.AttackTarget(target, grid);
         yield return null;
 
         Assert.AreEqual(6, target.CurrentHealth);
 
         Object.DestroyImmediate(soldier.gameObject);
+        Object.DestroyImmediate(grid.gameObject);
     }
 
     [UnityTest]
     public IEnumerator AttackTarget_RepeatsOnInterval_UntilTargetDies()
     {
+        GridManager grid = CreateGrid(10, 10);
         Soldier soldier = CreateSoldier(damage: 5, range: 1f, moveSpeed: 2f, attackInterval: 0.05f, position: Vector3.zero);
         var target = new FakeTarget(10, Vector3.zero);
 
-        soldier.AttackTarget(target);
+        soldier.AttackTarget(target, grid);
         yield return null;
 
         Assert.AreEqual(5, target.CurrentHealth);
@@ -112,39 +126,38 @@ public class SoldierAttackTests
         Assert.IsTrue(target.IsDead);
 
         Object.DestroyImmediate(soldier.gameObject);
+        Object.DestroyImmediate(grid.gameObject);
     }
 
     [UnityTest]
     public IEnumerator AttackTarget_OutOfRange_MovesSoldierTowardTarget()
     {
+        GridManager grid = CreateGrid(10, 10);
         Soldier soldier = CreateSoldier(damage: 3, range: 0.5f, moveSpeed: 5f, attackInterval: 1f, position: Vector3.zero);
         var target = new FakeTarget(10, new Vector3(5f, 0f, 0f));
 
         Vector3 startPosition = soldier.transform.position;
 
-        soldier.AttackTarget(target);
-        yield return null;
-        yield return null;
+        soldier.AttackTarget(target, grid);
+        yield return new WaitForFixedUpdate();
+        yield return new WaitForFixedUpdate();
 
         Assert.Greater(soldier.transform.position.x, startPosition.x);
         Assert.AreEqual(10, target.CurrentHealth);
 
         Object.DestroyImmediate(soldier.gameObject);
+        Object.DestroyImmediate(grid.gameObject);
     }
 
     [UnityTest]
     public IEnumerator MoveTo_CancelsActiveAttack()
     {
-        GameObject gridGO = new GameObject("TestGrid");
-        var grid = gridGO.AddComponent<GridManager>();
-        grid.width = 10;
-        grid.height = 10;
-        grid.cellSize = 1f;
+        GridManager grid = CreateGrid(10, 10);
 
         Soldier soldier = CreateSoldier(damage: 5, range: 1f, moveSpeed: 2f, attackInterval: 0.05f, position: Vector3.zero);
         var target = new FakeTarget(10, Vector3.zero);
 
-        soldier.AttackTarget(target);
+        soldier.AttackTarget(target, grid);
         yield return null;
 
         Assert.AreEqual(5, target.CurrentHealth);
@@ -155,6 +168,6 @@ public class SoldierAttackTests
         Assert.AreEqual(5, target.CurrentHealth);
 
         Object.DestroyImmediate(soldier.gameObject);
-        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(grid.gameObject);
     }
 }

@@ -25,24 +25,29 @@ public static class AStarPathfinder
             return null;
         }
 
-        var openSet = new List<PathNode>();
+        var openSet = new MinHeap();
         var allNodes = new Dictionary<Vector2Int, PathNode>();
         var closedSet = new HashSet<Vector2Int>();
 
         var startNode = new PathNode { Cell = start, GCost = 0f, HCost = Heuristic(start, goal) };
-        openSet.Add(startNode);
+        openSet.Push(startNode);
         allNodes[start] = startNode;
 
         while (openSet.Count > 0)
         {
-            PathNode current = GetLowestFCost(openSet);
+            PathNode current = openSet.Pop();
+
+            // Cheaper cost to this cell was already processed via an earlier heap entry.
+            if (closedSet.Contains(current.Cell))
+            {
+                continue;
+            }
 
             if (current.Cell == goal)
             {
                 return ReconstructPath(current);
             }
 
-            openSet.Remove(current);
             closedSet.Add(current.Cell);
 
             foreach (Vector2Int dir in Directions)
@@ -79,11 +84,7 @@ public static class AStarPathfinder
                 {
                     neighborNode.GCost = tentativeG;
                     neighborNode.Parent = current;
-
-                    if (!openSet.Contains(neighborNode))
-                    {
-                        openSet.Add(neighborNode);
-                    }
+                    openSet.Push(neighborNode);
                 }
             }
         }
@@ -104,7 +105,7 @@ public static class AStarPathfinder
         return true;
     }
 
-    private static bool IsWalkable(GridManager grid, Vector2Int cell, int clearance)
+    public static bool IsWalkable(GridManager grid, Vector2Int cell, int clearance)
     {
         if (!grid.IsInBounds(cell))
         {
@@ -132,21 +133,6 @@ public static class AStarPathfinder
         return Vector2Int.Distance(a, b);
     }
 
-    private static PathNode GetLowestFCost(List<PathNode> nodes)
-    {
-        PathNode best = nodes[0];
-
-        for (int i = 1; i < nodes.Count; i++)
-        {
-            if (nodes[i].FCost < best.FCost)
-            {
-                best = nodes[i];
-            }
-        }
-
-        return best;
-    }
-
     private static List<Vector2Int> ReconstructPath(PathNode node)
     {
         var path = new List<Vector2Int>();
@@ -160,5 +146,74 @@ public static class AStarPathfinder
         path.Reverse();
 
         return path;
+    }
+
+    // Binary min-heap keyed by FCost. Nodes may be pushed more than once when a cheaper
+    // route to them is found (lazy decrease-key) - stale duplicates are skipped on pop via
+    // the closedSet check in FindPath. Keeps push/pop at O(log n) instead of the O(n) scans
+    // a plain List-based open set needs, which matters on this project's 100x100 grid: an
+    // unreachable-goal search there visits ~10k nodes, and O(n^2) work at that size was
+    // slow enough to freeze the game for several seconds.
+    private class MinHeap
+    {
+        private readonly List<PathNode> items = new List<PathNode>();
+
+        public int Count => items.Count;
+
+        public void Push(PathNode node)
+        {
+            items.Add(node);
+            int i = items.Count - 1;
+
+            while (i > 0)
+            {
+                int parent = (i - 1) / 2;
+
+                if (items[parent].FCost <= items[i].FCost)
+                {
+                    break;
+                }
+
+                (items[parent], items[i]) = (items[i], items[parent]);
+                i = parent;
+            }
+        }
+
+        public PathNode Pop()
+        {
+            PathNode root = items[0];
+            int last = items.Count - 1;
+            items[0] = items[last];
+            items.RemoveAt(last);
+
+            int i = 0;
+
+            while (true)
+            {
+                int left = i * 2 + 1;
+                int right = i * 2 + 2;
+                int smallest = i;
+
+                if (left < items.Count && items[left].FCost < items[smallest].FCost)
+                {
+                    smallest = left;
+                }
+
+                if (right < items.Count && items[right].FCost < items[smallest].FCost)
+                {
+                    smallest = right;
+                }
+
+                if (smallest == i)
+                {
+                    break;
+                }
+
+                (items[i], items[smallest]) = (items[smallest], items[i]);
+                i = smallest;
+            }
+
+            return root;
+        }
     }
 }

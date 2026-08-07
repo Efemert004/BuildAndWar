@@ -37,14 +37,14 @@ public class PlayerCommandController : Singleton<PlayerCommandController>
         worldPoint.z = 0f;
 
         ISelectableEntity target = SelectionManager.Instance.FindEntityAt(worldPoint);
+        GridManager grid = GameManager.Instance.Grid;
 
         if (target != null && !ReferenceEquals(target, SelectionManager.Instance.Selected))
         {
-            commandable.AttackTarget(target);
+            commandable.AttackTarget(target, grid);
         }
         else
         {
-            GridManager grid = GameManager.Instance.Grid;
             commandable.MoveTo(grid.WorldToCell(worldPoint), grid);
         }
     }

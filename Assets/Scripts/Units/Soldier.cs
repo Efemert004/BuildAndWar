@@ -22,7 +22,7 @@ public class Soldier : Unit, IAttacker, ICommandable
         mover.MoveTo(targetCell, grid, data.MoveSpeed);
     }
 
-    public void AttackTarget(ISelectableEntity target)
+    public void AttackTarget(ISelectableEntity target, GridManager grid)
     {
         if (target == null || ReferenceEquals(target, this))
         {
@@ -31,7 +31,7 @@ public class Soldier : Unit, IAttacker, ICommandable
 
         mover.Stop();
         StopAttacking();
-        attackRoutine = StartCoroutine(AttackRoutine(target));
+        attackRoutine = StartCoroutine(AttackRoutine(target, grid));
     }
 
     public void StopAttacking()
@@ -53,8 +53,11 @@ public class Soldier : Unit, IAttacker, ICommandable
         target.TakeDamage(AttackDamage);
     }
 
-    private IEnumerator AttackRoutine(ISelectableEntity target)
+    private IEnumerator AttackRoutine(ISelectableEntity target, GridManager grid)
     {
+        Vector2Int? lastApproachTargetCell = null;
+        bool approachPathFound = false;
+
         while (target != null && !target.IsDead)
         {
             Vector3 targetPosition = target.WorldBounds.center;
@@ -62,11 +65,35 @@ public class Soldier : Unit, IAttacker, ICommandable
 
             if (distance > AttackRange)
             {
-                mover.MoveTowards(targetPosition, data.MoveSpeed);
+                if (!mover.IsMoving)
+                {
+                    Vector2Int targetCell = grid.WorldToCell(targetPosition);
+
+                    // Only re-run A* when the target moved to a new cell, or our last approach
+                    // path just finished and we're still out of range (grid-resolution gap) -
+                    // re-running it every frame while unreachable is what froze the game.
+                    if (targetCell != lastApproachTargetCell || approachPathFound)
+                    {
+                        lastApproachTargetCell = targetCell;
+                        approachPathFound = mover.MoveTowardRange(targetPosition, grid, data.MoveSpeed, AttackRange);
+                    }
+
+                    if (!approachPathFound)
+                    {
+                        // Already as close as the grid resolution allows (or fully boxed in) -
+                        // nudge straight at the target for this last short stretch; solid
+                        // collision naturally stops the soldier at the target's edge.
+                        mover.MoveTowards(targetPosition, data.MoveSpeed);
+                    }
+                }
+
                 yield return new WaitForFixedUpdate();
                 continue;
             }
 
+            mover.Stop();
+            lastApproachTargetCell = null;
+            approachPathFound = false;
             ProjectileManager.Instance.Spawn(transform.position, targetPosition);
             Attack(target);
             yield return new WaitForSeconds(data.AttackInterval);

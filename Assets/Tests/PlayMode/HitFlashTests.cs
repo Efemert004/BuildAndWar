@@ -60,6 +60,13 @@ public class HitFlashTests
     [UnityTest]
     public IEnumerator Unit_TakeDamage_FlashesRed_ThenRevertsToWhite()
     {
+        var gridGO = new GameObject("TestGridManager");
+        var grid = gridGO.AddComponent<GridManager>();
+        grid.width = 10;
+        grid.height = 10;
+        grid.cellSize = 1f;
+        gridGO.AddComponent<GameManager>();
+
         var unitGO = new GameObject("Soldier", typeof(SpriteRenderer), typeof(UnitMover), typeof(Soldier));
         var soldier = unitGO.GetComponent<Soldier>();
 
@@ -80,5 +87,6 @@ public class HitFlashTests
 
         Object.DestroyImmediate(unitGO);
         Object.DestroyImmediate(data);
+        Object.DestroyImmediate(gridGO);
     }
 }
