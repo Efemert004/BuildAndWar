@@ -24,6 +24,19 @@ public class EntityFactoryTests
         return go;
     }
 
+    // EntityFactory.CreateBuilding reaches ObjectPoolManager.Instance, which lazily spawns its
+    // own GameObject the first time anything touches it (see Singleton<T>.Instance). Tests that
+    // never create an ObjectPoolManager explicitly still trigger that lazy spawn indirectly, so
+    // they must tear it down too - otherwise it leaks past the test as an object the scene never
+    // expected, which is what the Editor's "not cleaned up when closing the scene" warning flags.
+    private static void DestroyLazyObjectPoolManager()
+    {
+        if (ObjectPoolManager.Exists)
+        {
+            Object.DestroyImmediate(ObjectPoolManager.Instance.gameObject);
+        }
+    }
+
     private GameObject CreatePlainBuildingTemplate()
     {
         var template = new GameObject("PlainBuildingTemplate");
@@ -63,6 +76,7 @@ public class EntityFactoryTests
         Object.DestroyImmediate(factoryGO);
         Object.DestroyImmediate(gridGO);
         Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
     }
 
     [UnityTest]
@@ -95,6 +109,7 @@ public class EntityFactoryTests
         Object.DestroyImmediate(factoryGO);
         Object.DestroyImmediate(gridGO);
         Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
     }
 
     [UnityTest]

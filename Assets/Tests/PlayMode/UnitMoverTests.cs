@@ -108,4 +108,44 @@ public class UnitMoverTests
         Object.DestroyImmediate(gridGO);
         Object.DestroyImmediate(unitGO);
     }
+
+    [UnityTest]
+    [Timeout(5000)]
+    public IEnumerator MoveTo_ObstacleAdjacentToCurrentCell_UnitStillReachesTarget()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitGO = new GameObject("Unit", typeof(BoxCollider2D));
+        unitGO.GetComponent<BoxCollider2D>().size = new Vector2(1.2f, 1.2f);
+        var mover = unitGO.AddComponent<UnitMover>();
+        unitGO.transform.position = grid.CellToWorldCenter(new Vector2Int(5, 5));
+
+        Vector2Int currentCell = grid.WorldToCell(unitGO.transform.position);
+
+        // Land the obstacle before the coroutine has taken a single step, so the very first
+        // clearance check FollowPathRoutine performs happens at index 0 - the exact case that
+        // used to deadlock the unit in place forever (see the test above). A unit that escapes
+        // this and reaches (9, 5) proves it isn't just "not hanging" but actually still walking.
+        mover.MoveTo(new Vector2Int(9, 5), grid, 4f);
+        grid.Occupancy.OccupyArea(currentCell + new Vector2Int(0, 1), Vector2Int.one);
+
+        float timeout = 3f;
+        float elapsed = 0f;
+
+        while (mover.IsMoving && elapsed < timeout)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        Assert.IsFalse(mover.IsMoving);
+
+        Vector3 expected = grid.CellToWorldCenter(new Vector2Int(9, 5));
+        float distance = Vector3.Distance(unitGO.transform.position, expected);
+        Assert.Less(distance, 0.05f);
+
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(unitGO);
+    }
 }

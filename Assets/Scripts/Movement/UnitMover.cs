@@ -206,7 +206,15 @@ public class UnitMover : MonoBehaviour
 
         while (index < path.Count)
         {
-            if (!IsPathClearIgnoringSelf(path, index, grid, clearance))
+            // path[0] is always the cell the unit is already standing on (FindPathIgnoringSelf
+            // uses the unit's current position as the A* start). Clearance-checking it is
+            // checking "is the space I already occupy free of other occupants" - a check that
+            // can never pass once a building lands within clearance range of us, since it never
+            // asks about the ground we're about to move onto. That false "blocked" reading used
+            // to re-trigger every tick forever: full-grid A* recomputed on every FixedUpdate with
+            // index reset back to 0 each time, and the unit never reached the code below that
+            // would move it - it just stood there pegging the CPU next to the building.
+            if (index > 0 && !IsPathClearIgnoringSelf(path, index, grid, clearance))
             {
                 path = FindPathIgnoringSelf(grid, targetCell, clearance);
                 index = 0;
@@ -216,10 +224,6 @@ public class UnitMover : MonoBehaviour
                     break;
                 }
 
-                // Must yield even after a successful recompute: if something now blocks our
-                // own start cell's clearance ring (e.g. a building placed next to us), the new
-                // path is still "blocked" at index 0 every time we re-check it here -
-                // recomputing forever without yielding pegs the main thread indefinitely.
                 yield return new WaitForFixedUpdate();
                 continue;
             }

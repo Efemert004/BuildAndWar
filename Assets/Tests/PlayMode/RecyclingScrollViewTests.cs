@@ -127,5 +127,13 @@ public class RecyclingScrollViewTests
         Object.DestroyImmediate(itemTemplate);
         Object.DestroyImmediate(scrollViewGO);
         Object.DestroyImmediate(reused);
+
+        // ObjectPoolManager.Instance above lazily spawned its own GameObject (Singleton<T>.Instance
+        // creates one on first access) - leaving it standing is what triggers the Editor's "not
+        // cleaned up when closing the scene" warning for ObjectPoolManager.
+        if (ObjectPoolManager.Exists)
+        {
+            Object.DestroyImmediate(ObjectPoolManager.Instance.gameObject);
+        }
     }
 }
