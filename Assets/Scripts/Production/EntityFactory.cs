@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EntityFactory : Singleton<EntityFactory>
 {
-    private const int MaxSpawnSearchRadius = 5;
+    private const int MinimumAlternateSpawnDistance = 2;
 
     public Building CreateBuilding(BuildingData data, Vector2Int originCell)
     {
@@ -22,7 +22,12 @@ public class EntityFactory : Singleton<EntityFactory>
     {
         GridManager grid = GameManager.Instance.Grid;
         Vector2Int footprint = UnitFootprintCells(data, grid.cellSize);
-        Vector3 spawnPosition = FindFreeSpawnPosition(grid, desiredWorldPosition, footprint);
+
+        if (!TryFindFreeSpawnPosition(grid, desiredWorldPosition, footprint, out Vector3 spawnPosition))
+        {
+            Debug.LogWarning($"{data.DisplayName} could not be produced: there is no free spawn area on the grid.");
+            return null;
+        }
 
         GameObject instance = ObjectPoolManager.Instance.Get(data.Prefab, spawnPosition, Quaternion.identity);
         Unit unit = instance.GetComponent<Unit>();
@@ -43,8 +48,9 @@ public class EntityFactory : Singleton<EntityFactory>
         }
 
         Vector2 worldSize = prefabCollider.size * Unit.VisualScale;
-        int width = Mathf.Max(1, Mathf.RoundToInt(worldSize.x / cellSize));
-        int height = Mathf.Max(1, Mathf.RoundToInt(worldSize.y / cellSize));
+        const float CellRoundingTolerance = 0.0001f;
+        int width = Mathf.Max(1, Mathf.CeilToInt(worldSize.x / cellSize - CellRoundingTolerance));
+        int height = Mathf.Max(1, Mathf.CeilToInt(worldSize.y / cellSize - CellRoundingTolerance));
 
         return new Vector2Int(width, height);
     }
@@ -57,16 +63,34 @@ public class EntityFactory : Singleton<EntityFactory>
     // at each candidate matches the unit's real footprint (centered the same way
     // UnitMover.OccupyFootprint centers it), not just the single cell it's centered on - otherwise
     // two units with a footprint wider than 1 cell could still end up with overlapping bounds.
-    private static Vector3 FindFreeSpawnPosition(GridManager grid, Vector3 desiredWorldPosition, Vector2Int footprint)
+    private static bool TryFindFreeSpawnPosition(
+        GridManager grid,
+        Vector3 desiredWorldPosition,
+        Vector2Int footprint,
+        out Vector3 spawnPosition)
     {
         Vector2Int desiredCell = grid.WorldToCell(desiredWorldPosition);
 
-        if (grid.IsAreaFree(FootprintOrigin(desiredCell, footprint), footprint))
+        if (IsSpawnAreaFree(grid, desiredCell, footprint))
         {
-            return desiredWorldPosition;
+            // Spawn at the cell centre even when the authored spawn offset lies on a cell edge.
+            // Otherwise the occupancy map and the physical collider describe different areas.
+            spawnPosition = grid.CellToWorldCenter(desiredCell);
+            return true;
         }
 
-        for (int radius = 1; radius <= MaxSpawnSearchRadius; radius++)
+        // Keep expanding around the building's preferred spawn point until the whole grid has
+        // been considered. A fixed radius made production fall back onto the occupied point when
+        // a large barracks or a group of idle soldiers filled that small neighbourhood.
+        int maxHorizontalDistance = Mathf.Max(
+            Mathf.Abs(desiredCell.x),
+            Mathf.Abs(desiredCell.x - (grid.width - 1)));
+        int maxVerticalDistance = Mathf.Max(
+            Mathf.Abs(desiredCell.y),
+            Mathf.Abs(desiredCell.y - (grid.height - 1)));
+        int maxRadius = Mathf.Max(maxHorizontalDistance, maxVerticalDistance);
+
+        for (int radius = MinimumAlternateSpawnDistance; radius <= maxRadius; radius++)
         {
             for (int dx = -radius; dx <= radius; dx++)
             {
@@ -79,15 +103,22 @@ public class EntityFactory : Singleton<EntityFactory>
 
                     Vector2Int candidate = desiredCell + new Vector2Int(dx, dy);
 
-                    if (grid.IsAreaFree(FootprintOrigin(candidate, footprint), footprint))
+                    if (IsSpawnAreaFree(grid, candidate, footprint))
                     {
-                        return grid.CellToWorldCenter(candidate);
+                        spawnPosition = grid.CellToWorldCenter(candidate);
+                        return true;
                     }
                 }
             }
         }
 
-        return desiredWorldPosition;
+        spawnPosition = default;
+        return false;
+    }
+
+    private static bool IsSpawnAreaFree(GridManager grid, Vector2Int centerCell, Vector2Int footprint)
+    {
+        return grid.IsAreaFree(FootprintOrigin(centerCell, footprint), footprint);
     }
 
     private static Vector2Int FootprintOrigin(Vector2Int centerCell, Vector2Int footprint)

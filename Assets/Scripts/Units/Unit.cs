@@ -36,17 +36,30 @@ public abstract class Unit : SelectableDamageableEntity
         spriteRenderer.sprite = data.Icon;
         spriteRenderer.color = data.Tint;
 
-        // The collider's local size is authored on the prefab (small, e.g. 0.06) specifically so
-        // that scaling it by VisualScale above lands close to one grid cell. Overwriting it with
-        // the sprite's own native bounds looked more "accurate" but these sprites are alpha-trimmed
-        // to their visible pixels, not the padded canvas - after the same VisualScale multiply that
-        // produced a ~3-4 unit hitbox (several cells wide), so a unit standing near a building could
-        // be blocked/shoved by its own oversized collider well before it visually looked adjacent.
+        // Rendering the sprite at its own native size (the default Simple draw mode) tied the
+        // visible art size to however much alpha-padding that specific PNG happens to have, with
+        // no relation to the collider - previously producing an uncontrolled, much-bigger-than-
+        // intended visual. Sliced mode with an explicit size (in world units, converted back to
+        // local space by undoing the VisualScale transform multiply below) lets the drawn sprite be
+        // deliberately bigger than the collision/pathfinding footprint for visibility, independent
+        // of both the collider size and the source art's padding.
+        spriteRenderer.drawMode = SpriteDrawMode.Sliced;
+        spriteRenderer.size = data.VisualSize / VisualScale;
 
         if (TryGetComponent(out UnitMover mover))
         {
             mover.ClaimCurrentCell(GameManager.Instance.Grid);
         }
+    }
+
+    // VisualSize is intentionally bigger than the collision footprint (see Initialize), so nearby
+    // units' (and buildings') art frequently overlaps on screen. Re-sorting every frame by world Y
+    // makes that overlap read as depth (whatever's lower on screen draws in front) instead of
+    // looking like a rendering glitch - Building applies the same RefreshSortingOrder once, since
+    // it never moves.
+    private void LateUpdate()
+    {
+        RefreshSortingOrder();
     }
 
     protected override void HandleDeath()

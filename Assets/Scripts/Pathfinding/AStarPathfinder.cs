@@ -20,6 +20,11 @@ public static class AStarPathfinder
 
     public static List<Vector2Int> FindPath(GridManager grid, Vector2Int start, Vector2Int goal, int clearance = 0)
     {
+        return FindPath(grid, start, goal, new Vector2Int(clearance, clearance));
+    }
+
+    public static List<Vector2Int> FindPath(GridManager grid, Vector2Int start, Vector2Int goal, Vector2Int clearance)
+    {
         if (!grid.IsInBounds(start) || !grid.IsInBounds(goal))
         {
             return null;
@@ -94,6 +99,11 @@ public static class AStarPathfinder
 
     public static bool IsPathClear(GridManager grid, List<Vector2Int> path, int fromIndex, int clearance)
     {
+        return IsPathClear(grid, path, fromIndex, new Vector2Int(clearance, clearance));
+    }
+
+    public static bool IsPathClear(GridManager grid, List<Vector2Int> path, int fromIndex, Vector2Int clearance)
+    {
         for (int i = fromIndex; i < path.Count; i++)
         {
             if (!IsWalkable(grid, path[i], clearance))
@@ -107,6 +117,11 @@ public static class AStarPathfinder
 
     public static bool IsWalkable(GridManager grid, Vector2Int cell, int clearance)
     {
+        return IsWalkable(grid, cell, new Vector2Int(clearance, clearance));
+    }
+
+    public static bool IsWalkable(GridManager grid, Vector2Int cell, Vector2Int clearance)
+    {
         if (!grid.IsInBounds(cell))
         {
             return false;
@@ -119,13 +134,12 @@ public static class AStarPathfinder
             return false;
         }
 
-        // The wider clearance ring (needed so a unit's real, larger-than-one-cell body doesn't
-        // physically overlap a building) only needs to stay clear of buildings. Other units are
-        // mobile and often clustered near a shared spawn point; requiring the same wide berth from
-        // them let a small group of units permanently wall each other in with nowhere left to path.
-        for (int dx = -clearance; dx <= clearance; dx++)
+        // Expand obstacles by half of the moving body's footprint. Horizontal and vertical values
+        // are deliberately separate: a 3x4 soldier needs (1,2), not a square (2,2) ring. The old
+        // square ring caused crowd deadlocks; no ring at all allowed kinematic bodies to overlap.
+        for (int dx = -clearance.x; dx <= clearance.x; dx++)
         {
-            for (int dy = -clearance; dy <= clearance; dy++)
+            for (int dy = -clearance.y; dy <= clearance.y; dy++)
             {
                 if (dx == 0 && dy == 0)
                 {
@@ -134,7 +148,7 @@ public static class AStarPathfinder
 
                 Vector2Int neighbor = cell + new Vector2Int(dx, dy);
 
-                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupiedByBuilding(neighbor))
+                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupied(neighbor))
                 {
                     return false;
                 }

@@ -57,6 +57,7 @@ public class Soldier : Unit, IAttacker, ICommandable
     {
         Vector2Int? lastApproachTargetCell = null;
         bool approachPathFound = false;
+        float nextPathRetryTime = 0f;
 
         while (target != null && !target.IsDead)
         {
@@ -72,18 +73,11 @@ public class Soldier : Unit, IAttacker, ICommandable
                     // Only re-run A* when the target moved to a new cell, or our last approach
                     // path just finished and we're still out of range (grid-resolution gap) -
                     // re-running it every frame while unreachable is what froze the game.
-                    if (targetCell != lastApproachTargetCell || approachPathFound)
+                    if (targetCell != lastApproachTargetCell || approachPathFound || Time.time >= nextPathRetryTime)
                     {
                         lastApproachTargetCell = targetCell;
                         approachPathFound = mover.MoveTowardRange(targetPosition, grid, data.MoveSpeed, AttackRange);
-                    }
-
-                    if (!approachPathFound)
-                    {
-                        // Already as close as the grid resolution allows (or fully boxed in) -
-                        // nudge straight at the target for this last short stretch; solid
-                        // collision naturally stops the soldier at the target's edge.
-                        mover.MoveTowards(targetPosition, data.MoveSpeed);
+                        nextPathRetryTime = Time.time + 0.2f;
                     }
                 }
 

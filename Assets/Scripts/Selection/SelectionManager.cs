@@ -10,6 +10,11 @@ public class SelectionManager : Singleton<SelectionManager>
 
     public ISelectableEntity Selected { get; private set; }
 
+    // Exposed so EntityFactory can check a prospective spawn position's real visual bounds against
+    // every currently-live entity (units and buildings alike), not just the smaller area each has
+    // claimed in the grid occupancy map.
+    public IReadOnlyList<ISelectableEntity> Entities => entities;
+
     public event Action<ISelectableEntity> OnSelectionChanged;
 
     protected override void Awake()

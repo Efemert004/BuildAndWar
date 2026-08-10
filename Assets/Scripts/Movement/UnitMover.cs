@@ -6,6 +6,7 @@ using UnityEngine;
 public class UnitMover : MonoBehaviour
 {
     private const float ArrivalThresholdSqr = 0.0004f;
+    private const float RepathDelay = 0.2f;
 
     private Rigidbody2D rb;
     private Collider2D bodyCollider;
@@ -74,23 +75,51 @@ public class UnitMover : MonoBehaviour
 
     public void MoveTowards(Vector3 targetPosition, float speed)
     {
-        rb.MovePosition(Vector2.MoveTowards(rb.position, targetPosition, speed * Time.fixedDeltaTime));
-        OccupyFootprint(occupancyGrid.WorldToCell(rb.position));
+        Vector2 nextPosition = Vector2.MoveTowards(rb.position, targetPosition, speed * Time.fixedDeltaTime);
+        rb.MovePosition(nextPosition);
+
+        // Reserve the destination immediately. rb.position is not updated until the physics step;
+        // claiming from it allowed a second unit in the same frame to choose the same next cell.
+        OccupyFootprint(occupancyGrid.WorldToCell(nextPosition));
     }
 
     public void MoveTo(Vector2Int targetCell, GridManager grid, float moveSpeed)
     {
         occupancyGrid = grid;
-        int clearance = ClearanceCells(grid.cellSize);
-        List<Vector2Int> path = FindPathIgnoringSelf(grid, targetCell, clearance);
+        Vector2Int clearance = ClearanceCells(grid.cellSize);
+        Stop();
 
-        if (path == null || path.Count == 0)
+        if (!grid.IsInBounds(targetCell))
         {
             return;
         }
 
-        Stop();
+        List<Vector2Int> path = FindPathIgnoringSelf(grid, targetCell, clearance);
+
+        if (path == null || path.Count == 0)
+        {
+            moveRoutine = StartCoroutine(WaitForPathRoutine(targetCell, grid, moveSpeed, clearance));
+            return;
+        }
+
         moveRoutine = StartCoroutine(FollowPathRoutine(path, targetCell, grid, moveSpeed, clearance));
+    }
+
+    private IEnumerator WaitForPathRoutine(Vector2Int targetCell, GridManager grid, float moveSpeed, Vector2Int clearance)
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(RepathDelay);
+
+            List<Vector2Int> path = FindPathIgnoringSelf(grid, targetCell, clearance);
+            if (path == null || path.Count == 0)
+            {
+                continue;
+            }
+
+            yield return FollowPathRoutine(path, targetCell, grid, moveSpeed, clearance);
+            yield break;
+        }
     }
 
     // Targets a cell that is unwalkable (a unit/building occupies it), so unlike MoveTo the goal
@@ -100,7 +129,7 @@ public class UnitMover : MonoBehaviour
     public bool MoveTowardRange(Vector3 targetWorldPosition, GridManager grid, float moveSpeed, float range)
     {
         occupancyGrid = grid;
-        int clearance = ClearanceCells(grid.cellSize);
+        Vector2Int clearance = ClearanceCells(grid.cellSize);
         Vector2Int start = grid.WorldToCell(transform.position);
 
         ReleaseCell();
@@ -118,11 +147,11 @@ public class UnitMover : MonoBehaviour
         return true;
     }
 
-    private bool TryFindApproachCell(GridManager grid, Vector3 targetWorldPosition, float range, int clearance, out Vector2Int approachCell)
+    private bool TryFindApproachCell(GridManager grid, Vector3 targetWorldPosition, float range, Vector2Int clearance, out Vector2Int approachCell)
     {
         Vector2Int targetCell = grid.WorldToCell(targetWorldPosition);
         Vector2Int selfCell = grid.WorldToCell(transform.position);
-        int searchRadius = Mathf.CeilToInt(range / grid.cellSize) + clearance + 2;
+        int searchRadius = Mathf.CeilToInt(range / grid.cellSize) + Mathf.Max(clearance.x, clearance.y) + 2;
 
         approachCell = targetCell;
         float bestDistanceSqr = float.MaxValue;
@@ -158,7 +187,7 @@ public class UnitMover : MonoBehaviour
         return found;
     }
 
-    private List<Vector2Int> FindPathIgnoringSelf(GridManager grid, Vector2Int targetCell, int clearance)
+    private List<Vector2Int> FindPathIgnoringSelf(GridManager grid, Vector2Int targetCell, Vector2Int clearance)
     {
         Vector2Int start = grid.WorldToCell(transform.position);
 
@@ -169,7 +198,7 @@ public class UnitMover : MonoBehaviour
         return path;
     }
 
-    private bool IsPathClearIgnoringSelf(List<Vector2Int> path, int fromIndex, GridManager grid, int clearance)
+    private bool IsPathClearIgnoringSelf(List<Vector2Int> path, int fromIndex, GridManager grid, Vector2Int clearance)
     {
         Vector2Int self = grid.WorldToCell(transform.position);
 
@@ -180,15 +209,15 @@ public class UnitMover : MonoBehaviour
         return clear;
     }
 
-    private int ClearanceCells(float cellSize)
+    private Vector2Int ClearanceCells(float cellSize)
     {
         if (bodyCollider == null)
         {
-            return 0;
+            return Vector2Int.zero;
         }
 
-        float radius = Mathf.Max(bodyCollider.bounds.extents.x, bodyCollider.bounds.extents.y);
-        return Mathf.RoundToInt(radius / cellSize);
+        Vector2Int footprint = FootprintSizeCells(cellSize);
+        return new Vector2Int(footprint.x / 2, footprint.y / 2);
     }
 
     public void Stop()
@@ -200,7 +229,7 @@ public class UnitMover : MonoBehaviour
         }
     }
 
-    private IEnumerator FollowPathRoutine(List<Vector2Int> path, Vector2Int targetCell, GridManager grid, float moveSpeed, int clearance)
+    private IEnumerator FollowPathRoutine(List<Vector2Int> path, Vector2Int targetCell, GridManager grid, float moveSpeed, Vector2Int clearance)
     {
         int index = 0;
 
@@ -221,7 +250,12 @@ public class UnitMover : MonoBehaviour
 
                 if (path == null || path.Count == 0)
                 {
-                    break;
+                    // Another unit may temporarily cut across the route. Wait until it moves and
+                    // ask A* again instead of pushing directly through its collider.
+                    yield return new WaitForSeconds(RepathDelay);
+                    path = FindPathIgnoringSelf(grid, targetCell, clearance);
+                    index = 0;
+                    continue;
                 }
 
                 yield return new WaitForFixedUpdate();

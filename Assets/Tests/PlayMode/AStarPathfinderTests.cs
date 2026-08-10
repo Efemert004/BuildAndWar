@@ -53,6 +53,31 @@ public class AStarPathfinderTests
     }
 
     [Test]
+    public void FindPath_RoutesAroundAnotherUnit_WithClearance()
+    {
+        GameObject gridGO = CreateGrid(12, 12);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 4), new Vector2Int(3, 4), OccupantKind.Unit);
+
+        var path = AStarPathfinder.FindPath(
+            grid,
+            new Vector2Int(1, 6),
+            new Vector2Int(10, 6),
+            clearance: 1);
+
+        Assert.IsNotNull(path);
+
+        foreach (Vector2Int cell in path)
+        {
+            Assert.IsFalse(grid.Occupancy.IsCellOccupied(cell),
+                $"Path should not cross the other unit's footprint at {cell}");
+        }
+
+        Object.DestroyImmediate(gridGO);
+    }
+
+    [Test]
     public void FindPath_ReturnsNull_WhenGoalCompletelyWalledIn()
     {
         GameObject gridGO = CreateGrid(10, 10);
@@ -71,13 +96,8 @@ public class AStarPathfinderTests
         Object.DestroyImmediate(gridGO);
     }
 
-    // Regression test: clearance used to check ALL occupants uniformly, so a small cluster of
-    // units near a shared spawn point could permanently wall each other in (no cell far enough
-    // from every neighbor to satisfy the ring). Units should only need the wider clearance ring
-    // to stay clear of buildings - a unit sitting immediately adjacent to another unit shouldn't
-    // make that neighboring cell unwalkable.
     [Test]
-    public void IsWalkable_ClearanceRing_IgnoresNeighboringUnits()
+    public void IsWalkable_ClearanceRing_DoesNotInflateNeighboringUnitFootprint()
     {
         GameObject gridGO = CreateGrid(10, 10);
         var grid = gridGO.GetComponent<GridManager>();
@@ -85,6 +105,23 @@ public class AStarPathfinderTests
         grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Unit);
 
         Assert.IsTrue(AStarPathfinder.IsWalkable(grid, new Vector2Int(4, 5), clearance: 1));
+
+        Object.DestroyImmediate(gridGO);
+    }
+
+    [Test]
+    public void IsWalkable_UsesThreeByFourUnitsAnisotropicClearance()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Unit);
+        var soldierClearance = new Vector2Int(1, 2);
+
+        Assert.IsFalse(AStarPathfinder.IsWalkable(grid, new Vector2Int(4, 5), soldierClearance));
+        Assert.IsTrue(AStarPathfinder.IsWalkable(grid, new Vector2Int(3, 5), soldierClearance));
+        Assert.IsFalse(AStarPathfinder.IsWalkable(grid, new Vector2Int(5, 3), soldierClearance));
+        Assert.IsTrue(AStarPathfinder.IsWalkable(grid, new Vector2Int(5, 2), soldierClearance));
 
         Object.DestroyImmediate(gridGO);
     }

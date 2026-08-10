@@ -9,6 +9,16 @@ public abstract class SelectableDamageableEntity : MonoBehaviour, ISelectableEnt
     private static readonly Color HitFlashColor = new Color(1f, 0.3f, 0.3f, 1f);
     private const float HitFlashDuration = 0.12f;
 
+    // Shared by Unit (re-applied every frame, since it moves) and Building (applied once at
+    // Initialize, since it doesn't) so both kinds of entity sort into the same Y-depth order.
+    // Buildings previously never set this at all, so they sat at the SpriteRenderer's default
+    // sortingOrder (0) while Units' dynamic order swung deeply negative for any positive world Y
+    // - on this project's grid, world Y is always positive, so every Unit ended up permanently
+    // behind every Building regardless of actual screen position, making a unit standing right
+    // below a building (its oversized visual sprite reaching up into the building's art) look like
+    // it was sunk into/stuck on the building instead of just standing next to it.
+    private const float SortingPrecision = 100f;
+
     protected SpriteRenderer spriteRenderer;
 
     private Health health;
@@ -19,6 +29,11 @@ public abstract class SelectableDamageableEntity : MonoBehaviour, ISelectableEnt
     public abstract string DisplayName { get; }
     public abstract Faction Faction { get; }
     protected abstract Color BaseTint { get; }
+
+    protected void RefreshSortingOrder()
+    {
+        spriteRenderer.sortingOrder = -Mathf.RoundToInt(transform.position.y * SortingPrecision);
+    }
 
     public int CurrentHealth => health.CurrentHealth;
     public int MaxHealth => health.MaxHealth;

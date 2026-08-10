@@ -137,7 +137,7 @@ public class EntityFactoryTests
         var unit = factory.CreateUnit(data, desiredPosition);
 
         Assert.IsNotNull(unit);
-        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(4, 4)), unit.transform.position);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(3, 3)), unit.transform.position);
 
         Object.DestroyImmediate(unit.gameObject);
         Object.DestroyImmediate(unitTemplate);
@@ -178,9 +178,112 @@ public class EntityFactoryTests
         var unit = factory.CreateUnit(data, desiredPosition);
 
         Assert.IsNotNull(unit);
-        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(4, 4)), unit.transform.position);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(3, 3)), unit.transform.position);
 
         Object.DestroyImmediate(unit.gameObject);
+        Object.DestroyImmediate(unitTemplate);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
+    }
+
+    [UnityTest]
+    public IEnumerator CreateUnit_ThreeByFourCells_AvoidsDiagonalVisualOverlap()
+    {
+        GameObject gridGO = CreateGridWithGameManager(20, 20);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitTemplate = new GameObject("SoldierTemplate", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(UnitMover), typeof(Soldier));
+        unitTemplate.GetComponent<BoxCollider2D>().size = new Vector2(3f, 4f) / Unit.VisualScale;
+        unitTemplate.SetActive(false);
+
+        var data = ScriptableObject.CreateInstance<UnitData>();
+        SetPrivateField(data, "prefab", unitTemplate);
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        Vector2Int desiredCell = new Vector2Int(10, 10);
+        // The on-screen soldier occupies three horizontal and four vertical cells. A candidate
+        // two cells away diagonally still overlaps this rectangle and must be rejected.
+        grid.Occupancy.OccupyArea(new Vector2Int(9, 8), new Vector2Int(3, 4), OccupantKind.Unit);
+
+        Unit unit = factory.CreateUnit(data, grid.CellToWorldCenter(desiredCell));
+
+        Assert.IsNotNull(unit);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(7, 7)), unit.transform.position);
+
+        Object.DestroyImmediate(unit.gameObject);
+        Object.DestroyImmediate(unitTemplate);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
+    }
+
+    [UnityTest]
+    public IEnumerator CreateUnit_NearbyAreaFull_SearchesTheRestOfTheGrid()
+    {
+        GameObject gridGO = CreateGridWithGameManager(20, 20);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitTemplate = new GameObject("SoldierTemplate", typeof(SpriteRenderer), typeof(UnitMover), typeof(Soldier));
+        unitTemplate.SetActive(false);
+
+        var data = ScriptableObject.CreateInstance<UnitData>();
+        SetPrivateField(data, "prefab", unitTemplate);
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        // Fill the old eight-cell search radius around the preferred barracks exit.
+        grid.Occupancy.OccupyArea(Vector2Int.zero, new Vector2Int(17, 17));
+        Vector3 desiredPosition = grid.CellToWorldCenter(new Vector2Int(8, 8));
+
+        Unit unit = factory.CreateUnit(data, desiredPosition);
+
+        Assert.IsNotNull(unit);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(17, 0)), unit.transform.position);
+
+        Object.DestroyImmediate(unit.gameObject);
+        Object.DestroyImmediate(unitTemplate);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
+    }
+
+    [UnityTest]
+    public IEnumerator CreateUnit_GridFull_DoesNotStackOnOccupiedSpawnPoint()
+    {
+        GameObject gridGO = CreateGridWithGameManager(3, 3);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitTemplate = new GameObject("SoldierTemplate", typeof(SpriteRenderer), typeof(UnitMover), typeof(Soldier));
+        unitTemplate.SetActive(false);
+
+        var data = ScriptableObject.CreateInstance<UnitData>();
+        SetPrivateField(data, "prefab", unitTemplate);
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        grid.Occupancy.OccupyArea(Vector2Int.zero, new Vector2Int(3, 3));
+
+        Unit unit = factory.CreateUnit(data, grid.CellToWorldCenter(Vector2Int.one));
+
+        Assert.IsNull(unit);
+
         Object.DestroyImmediate(unitTemplate);
         Object.DestroyImmediate(factoryGO);
         Object.DestroyImmediate(gridGO);

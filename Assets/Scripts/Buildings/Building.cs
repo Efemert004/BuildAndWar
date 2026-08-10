@@ -40,6 +40,7 @@ public abstract class Building : SelectableDamageableEntity
         spriteRenderer.color = data.Tint;
 
         ApplyFootprintSize(gridManager.cellSize);
+        RefreshSortingOrder();
     }
 
     private void ApplyFootprintSize(float cellSize)

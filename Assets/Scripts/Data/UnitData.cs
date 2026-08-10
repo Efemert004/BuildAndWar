@@ -19,6 +19,10 @@ public class UnitData : ScriptableObject
 
     [Header("Görsel")]
     [SerializeField] private Color tint = Color.white;
+    // Deliberately separate from the collider/footprint size (Unit.Initialize applies this to the
+    // sprite only) - lets the unit read as a clearly larger, more visible character on the board
+    // without changing its actual pathfinding/collision footprint.
+    [SerializeField] private Vector2 visualSize = new Vector2(3.3f, 4f);
 
     [Header("Taraf")]
     [SerializeField] private Faction faction = Faction.Player;
@@ -32,5 +36,6 @@ public class UnitData : ScriptableObject
     public float AttackRange => attackRange;
     public float AttackInterval => attackInterval;
     public Color Tint => tint;
+    public Vector2 VisualSize => visualSize;
     public Faction Faction => faction;
 }
