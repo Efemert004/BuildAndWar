@@ -2,6 +2,8 @@
 
 A 2D real-time strategy demo built for the **Panteon Games Game Developer take-home assignment**. Place buildings on a grid, produce soldiers, and command them to move and fight with A*-based pathfinding.
 
+For a deeper dive into why each system is designed the way it is (grid occupancy, pathfinding clearance, spawn deconfliction, pooling, etc.), see [`NASIL_CALISIYOR.md`](NASIL_CALISIYOR.md).
+
 ## Getting started
 
 1. Open the project with **Unity 6000.3.18f1** via Unity Hub.
