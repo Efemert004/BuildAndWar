@@ -113,6 +113,41 @@ public class EntityFactoryTests
     }
 
     [UnityTest]
+    public IEnumerator CreateUnit_SpawnPointOccupied_PlacesUnitOnNearestFreeCell()
+    {
+        GameObject gridGO = CreateGridWithGameManager(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitTemplate = new GameObject("SoldierTemplate", typeof(SpriteRenderer), typeof(UnitMover), typeof(Soldier));
+        unitTemplate.SetActive(false);
+
+        var data = ScriptableObject.CreateInstance<UnitData>();
+        SetPrivateField(data, "prefab", unitTemplate);
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        Vector2Int occupiedCell = new Vector2Int(5, 5);
+        grid.Occupancy.OccupyArea(occupiedCell, Vector2Int.one);
+        Vector3 desiredPosition = grid.CellToWorldCenter(occupiedCell);
+
+        var unit = factory.CreateUnit(data, desiredPosition);
+
+        Assert.IsNotNull(unit);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(4, 4)), unit.transform.position);
+
+        Object.DestroyImmediate(unit.gameObject);
+        Object.DestroyImmediate(unitTemplate);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
+    }
+
+    [UnityTest]
     public IEnumerator ObjectPoolManager_ReusesReleasedInstance_InsteadOfInstantiatingNew()
     {
         GameObject template = CreatePlainBuildingTemplate();
