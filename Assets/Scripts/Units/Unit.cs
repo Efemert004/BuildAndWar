@@ -8,8 +8,6 @@ public abstract class Unit : SelectableDamageableEntity
 
     [SerializeField] protected UnitData data;
 
-    public UnitData Data => data;
-
     public override Sprite Icon => data.Icon;
     public override string DisplayName => data.DisplayName;
     public override Faction Faction => data.Faction;

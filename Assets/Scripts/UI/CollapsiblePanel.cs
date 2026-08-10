@@ -10,8 +10,6 @@ public class CollapsiblePanel : MonoBehaviour
 
     private bool isExpanded = true;
 
-    public bool IsExpanded => isExpanded;
-
     private void Start()
     {
         Apply();

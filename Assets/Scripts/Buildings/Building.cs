@@ -7,7 +7,6 @@ public abstract class Building : SelectableDamageableEntity
     private GridManager grid;
     private BoxCollider2D bodyCollider;
 
-    public BuildingData Data => data;
     public Vector2Int OriginCell { get; private set; }
 
     public override Sprite Icon => data.Icon;
