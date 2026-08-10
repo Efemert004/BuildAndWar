@@ -79,6 +79,14 @@ public class Soldier : Unit, IAttacker, ICommandable
                         approachPathFound = mover.MoveTowardRange(targetPosition, grid, data.MoveSpeed, AttackRange);
                         nextPathRetryTime = Time.time + 0.2f;
                     }
+
+                    if (!approachPathFound)
+                    {
+                        // No walkable cell exists within attack range (e.g. range is smaller than
+                        // the grid resolution allows, or the target is walled in) - nudge straight
+                        // toward the target instead of standing still forever.
+                        mover.MoveTowards(targetPosition, data.MoveSpeed);
+                    }
                 }
 
                 yield return new WaitForFixedUpdate();

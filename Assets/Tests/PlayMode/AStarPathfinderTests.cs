@@ -115,7 +115,9 @@ public class AStarPathfinderTests
         GameObject gridGO = CreateGrid(10, 10);
         var grid = gridGO.GetComponent<GridManager>();
 
-        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Unit);
+        // Clearance rings only block on buildings (see IsWalkable_ClearanceRing_DoesNotInflate...),
+        // so this shape check needs a building obstacle to actually exercise the ring.
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Building);
         var soldierClearance = new Vector2Int(1, 2);
 
         Assert.IsFalse(AStarPathfinder.IsWalkable(grid, new Vector2Int(4, 5), soldierClearance));

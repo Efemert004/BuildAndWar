@@ -250,7 +250,15 @@ public class EntityFactoryTests
         Unit unit = factory.CreateUnit(data, desiredPosition);
 
         Assert.IsNotNull(unit);
-        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(17, 0)), unit.transform.position);
+
+        // (8,8) sits on the diagonal of the filled square, so more than one farthest-ring cell is
+        // an equally valid "nearest free cell" (e.g. (17,0) and (0,17) are both outside the filled
+        // block at the same distance) - which one wins is an iteration-order implementation detail,
+        // not a behavioral contract. What actually matters: the search must not give up inside the
+        // filled 17x17 block and must land somewhere genuinely free.
+        Vector2Int spawnCell = grid.WorldToCell(unit.transform.position);
+        Assert.IsTrue(spawnCell.x > 16 || spawnCell.y > 16,
+            $"Expected a free cell outside the filled 17x17 block, got {spawnCell}");
 
         Object.DestroyImmediate(unit.gameObject);
         Object.DestroyImmediate(unitTemplate);

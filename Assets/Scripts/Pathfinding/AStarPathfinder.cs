@@ -137,6 +137,9 @@ public static class AStarPathfinder
         // Expand obstacles by half of the moving body's footprint. Horizontal and vertical values
         // are deliberately separate: a 3x4 soldier needs (1,2), not a square (2,2) ring. The old
         // square ring caused crowd deadlocks; no ring at all allowed kinematic bodies to overlap.
+        // The ring only needs to stay clear of buildings (permanent obstacles) - requiring the
+        // same wide berth from other units let a small cluster wall each other in with nowhere
+        // left to path (see GridOccupancyMap.IsCellOccupiedByBuilding).
         for (int dx = -clearance.x; dx <= clearance.x; dx++)
         {
             for (int dy = -clearance.y; dy <= clearance.y; dy++)
@@ -148,7 +151,7 @@ public static class AStarPathfinder
 
                 Vector2Int neighbor = cell + new Vector2Int(dx, dy);
 
-                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupied(neighbor))
+                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupiedByBuilding(neighbor))
                 {
                     return false;
                 }
