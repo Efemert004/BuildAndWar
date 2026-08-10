@@ -34,10 +34,12 @@ public abstract class Unit : SelectableDamageableEntity
         spriteRenderer.sprite = data.Icon;
         spriteRenderer.color = data.Tint;
 
-        if (TryGetComponent(out BoxCollider2D bodyCollider))
-        {
-            bodyCollider.size = spriteRenderer.sprite.bounds.size;
-        }
+        // The collider's local size is authored on the prefab (small, e.g. 0.06) specifically so
+        // that scaling it by VisualScale above lands close to one grid cell. Overwriting it with
+        // the sprite's own native bounds looked more "accurate" but these sprites are alpha-trimmed
+        // to their visible pixels, not the padded canvas - after the same VisualScale multiply that
+        // produced a ~3-4 unit hitbox (several cells wide), so a unit standing near a building could
+        // be blocked/shoved by its own oversized collider well before it visually looked adjacent.
 
         if (TryGetComponent(out UnitMover mover))
         {
