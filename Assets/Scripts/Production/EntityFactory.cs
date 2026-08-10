@@ -21,7 +21,8 @@ public class EntityFactory : Singleton<EntityFactory>
     public Unit CreateUnit(UnitData data, Vector3 desiredWorldPosition)
     {
         GridManager grid = GameManager.Instance.Grid;
-        Vector3 spawnPosition = FindFreeSpawnPosition(grid, desiredWorldPosition);
+        Vector2Int footprint = UnitFootprintCells(data, grid.cellSize);
+        Vector3 spawnPosition = FindFreeSpawnPosition(grid, desiredWorldPosition, footprint);
 
         GameObject instance = ObjectPoolManager.Instance.Get(data.Prefab, spawnPosition, Quaternion.identity);
         Unit unit = instance.GetComponent<Unit>();
@@ -31,16 +32,36 @@ public class EntityFactory : Singleton<EntityFactory>
         return unit;
     }
 
+    // Mirrors UnitMover.FootprintSizeCells, but computed from the prefab asset directly (before any
+    // instance exists) so the spawn-point search below can reserve the same area the unit will
+    // actually claim once UnitMover.ClaimCurrentCell runs post-spawn.
+    private static Vector2Int UnitFootprintCells(UnitData data, float cellSize)
+    {
+        if (data.Prefab == null || !data.Prefab.TryGetComponent(out BoxCollider2D prefabCollider))
+        {
+            return Vector2Int.one;
+        }
+
+        Vector2 worldSize = prefabCollider.size * Unit.VisualScale;
+        int width = Mathf.Max(1, Mathf.RoundToInt(worldSize.x / cellSize));
+        int height = Mathf.Max(1, Mathf.RoundToInt(worldSize.y / cellSize));
+
+        return new Vector2Int(width, height);
+    }
+
     // Barracks always hands us the same fixed spawn point, so producing several units before the
     // first one is given a move order stacks them on top of each other - two solid Rigidbody2D
     // colliders overlapping makes Box2D shove them apart on the next physics step, which looks
     // like a spawned soldier hopping backward for no reason. Search outward in expanding rings for
-    // the nearest free cell instead of always returning the exact requested point.
-    private static Vector3 FindFreeSpawnPosition(GridManager grid, Vector3 desiredWorldPosition)
+    // the nearest free cell instead of always returning the exact requested point. The area checked
+    // at each candidate matches the unit's real footprint (centered the same way
+    // UnitMover.OccupyFootprint centers it), not just the single cell it's centered on - otherwise
+    // two units with a footprint wider than 1 cell could still end up with overlapping bounds.
+    private static Vector3 FindFreeSpawnPosition(GridManager grid, Vector3 desiredWorldPosition, Vector2Int footprint)
     {
         Vector2Int desiredCell = grid.WorldToCell(desiredWorldPosition);
 
-        if (grid.IsAreaFree(desiredCell, Vector2Int.one))
+        if (grid.IsAreaFree(FootprintOrigin(desiredCell, footprint), footprint))
         {
             return desiredWorldPosition;
         }
@@ -58,7 +79,7 @@ public class EntityFactory : Singleton<EntityFactory>
 
                     Vector2Int candidate = desiredCell + new Vector2Int(dx, dy);
 
-                    if (grid.IsAreaFree(candidate, Vector2Int.one))
+                    if (grid.IsAreaFree(FootprintOrigin(candidate, footprint), footprint))
                     {
                         return grid.CellToWorldCenter(candidate);
                     }
@@ -67,5 +88,10 @@ public class EntityFactory : Singleton<EntityFactory>
         }
 
         return desiredWorldPosition;
+    }
+
+    private static Vector2Int FootprintOrigin(Vector2Int centerCell, Vector2Int footprint)
+    {
+        return centerCell - new Vector2Int(footprint.x / 2, footprint.y / 2);
     }
 }

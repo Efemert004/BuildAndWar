@@ -147,6 +147,47 @@ public class EntityFactoryTests
         DestroyLazyObjectPoolManager();
     }
 
+    // Regression test: a unit whose real footprint is bigger than 1 cell (e.g. Soldier's collider
+    // was intentionally sized up) used to still be spawn-deconflicted using a hardcoded 1x1 check,
+    // so it could land one cell away from another unit's occupied block while its own larger
+    // footprint still overlapped it. FindFreeSpawnPosition must search using the unit's real
+    // footprint, not always Vector2Int.one.
+    [UnityTest]
+    public IEnumerator CreateUnit_LargerFootprint_AvoidsOverlappingExistingOccupant()
+    {
+        GameObject gridGO = CreateGridWithGameManager(20, 20);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        var unitTemplate = new GameObject("SoldierTemplate", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(UnitMover), typeof(Soldier));
+        unitTemplate.GetComponent<BoxCollider2D>().size = new Vector2(2f, 2f) / Unit.VisualScale;
+        unitTemplate.SetActive(false);
+
+        var data = ScriptableObject.CreateInstance<UnitData>();
+        SetPrivateField(data, "prefab", unitTemplate);
+        SetPrivateField(data, "maxHealth", 10);
+
+        var factoryGO = new GameObject("EntityFactory");
+        var factory = factoryGO.AddComponent<EntityFactory>();
+
+        yield return null;
+
+        Vector2Int occupiedOrigin = new Vector2Int(5, 5);
+        grid.Occupancy.OccupyArea(occupiedOrigin, new Vector2Int(2, 2));
+        Vector3 desiredPosition = grid.CellToWorldCenter(occupiedOrigin);
+
+        var unit = factory.CreateUnit(data, desiredPosition);
+
+        Assert.IsNotNull(unit);
+        Assert.AreEqual(grid.CellToWorldCenter(new Vector2Int(4, 4)), unit.transform.position);
+
+        Object.DestroyImmediate(unit.gameObject);
+        Object.DestroyImmediate(unitTemplate);
+        Object.DestroyImmediate(factoryGO);
+        Object.DestroyImmediate(gridGO);
+        Object.DestroyImmediate(data);
+        DestroyLazyObjectPoolManager();
+    }
+
     [UnityTest]
     public IEnumerator ObjectPoolManager_ReusesReleasedInstance_InsteadOfInstantiatingNew()
     {

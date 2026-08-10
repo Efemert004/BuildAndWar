@@ -2,7 +2,9 @@ using UnityEngine;
 
 public abstract class Unit : SelectableDamageableEntity
 {
-    private const float VisualScale = 15f;
+    // Public so EntityFactory (and tests) can predict a unit's real world-space footprint before
+    // spawning it, without duplicating this constant.
+    public const float VisualScale = 15f;
 
     [SerializeField] protected UnitData data;
 
