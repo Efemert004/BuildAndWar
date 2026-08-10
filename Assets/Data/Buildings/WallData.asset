@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Wall
   icon: {fileID: -6124865189867662741, guid: 999d46233ea7949989a00faf2ed9fda8, type: 3}
   prefab: {fileID: 5555555555555555, guid: ed4d2c7291064ade80970e74a9b2b02d, type: 3}
-  footprintSize: {x: 1, y: 1}
+  footprintSize: {x: 6, y: 4}
   maxHealth: 40
   tint: {r: 1, g: 1, b: 1, a: 1}
   faction: 0
