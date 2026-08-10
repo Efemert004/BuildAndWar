@@ -52,7 +52,7 @@ public class UnitMover : MonoBehaviour
         }
 
         ReleaseCell();
-        occupancyGrid.Occupancy.OccupyArea(origin, size);
+        occupancyGrid.Occupancy.OccupyArea(origin, size, OccupantKind.Unit);
         occupiedOrigin = origin;
         occupiedSize = size;
         hasOccupiedCell = true;

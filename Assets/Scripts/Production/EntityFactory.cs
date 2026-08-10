@@ -13,7 +13,7 @@ public class EntityFactory : Singleton<EntityFactory>
         Building building = instance.GetComponent<Building>();
 
         building.Initialize(data, originCell, grid);
-        grid.Occupancy.OccupyArea(originCell, data.FootprintSize);
+        grid.Occupancy.OccupyArea(originCell, data.FootprintSize, OccupantKind.Building);
 
         return building;
     }

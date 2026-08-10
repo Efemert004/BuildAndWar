@@ -71,6 +71,50 @@ public class AStarPathfinderTests
         Object.DestroyImmediate(gridGO);
     }
 
+    // Regression test: clearance used to check ALL occupants uniformly, so a small cluster of
+    // units near a shared spawn point could permanently wall each other in (no cell far enough
+    // from every neighbor to satisfy the ring). Units should only need the wider clearance ring
+    // to stay clear of buildings - a unit sitting immediately adjacent to another unit shouldn't
+    // make that neighboring cell unwalkable.
+    [Test]
+    public void IsWalkable_ClearanceRing_IgnoresNeighboringUnits()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Unit);
+
+        Assert.IsTrue(AStarPathfinder.IsWalkable(grid, new Vector2Int(4, 5), clearance: 1));
+
+        Object.DestroyImmediate(gridGO);
+    }
+
+    [Test]
+    public void IsWalkable_ClearanceRing_StillBlockedByNeighboringBuilding()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Building);
+
+        Assert.IsFalse(AStarPathfinder.IsWalkable(grid, new Vector2Int(4, 5), clearance: 1));
+
+        Object.DestroyImmediate(gridGO);
+    }
+
+    [Test]
+    public void IsWalkable_ExactCell_BlockedRegardlessOfOccupantKind()
+    {
+        GameObject gridGO = CreateGrid(10, 10);
+        var grid = gridGO.GetComponent<GridManager>();
+
+        grid.Occupancy.OccupyArea(new Vector2Int(5, 5), Vector2Int.one, OccupantKind.Unit);
+
+        Assert.IsFalse(AStarPathfinder.IsWalkable(grid, new Vector2Int(5, 5), clearance: 0));
+
+        Object.DestroyImmediate(gridGO);
+    }
+
     [Test]
     public void FindPath_ReturnsNull_WhenGoalOutOfBounds()
     {

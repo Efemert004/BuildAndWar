@@ -112,13 +112,29 @@ public static class AStarPathfinder
             return false;
         }
 
+        // The exact cell must be free of anything - a unit can never path directly onto a cell
+        // another unit or building already occupies.
+        if (grid.Occupancy.IsCellOccupied(cell))
+        {
+            return false;
+        }
+
+        // The wider clearance ring (needed so a unit's real, larger-than-one-cell body doesn't
+        // physically overlap a building) only needs to stay clear of buildings. Other units are
+        // mobile and often clustered near a shared spawn point; requiring the same wide berth from
+        // them let a small group of units permanently wall each other in with nowhere left to path.
         for (int dx = -clearance; dx <= clearance; dx++)
         {
             for (int dy = -clearance; dy <= clearance; dy++)
             {
+                if (dx == 0 && dy == 0)
+                {
+                    continue;
+                }
+
                 Vector2Int neighbor = cell + new Vector2Int(dx, dy);
 
-                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupied(neighbor))
+                if (grid.IsInBounds(neighbor) && grid.Occupancy.IsCellOccupiedByBuilding(neighbor))
                 {
                     return false;
                 }
