@@ -2,8 +2,6 @@ using UnityEngine;
 
 public abstract class Building : SelectableDamageableEntity
 {
-    private const float VisualScale = 1f;
-
     [SerializeField] protected BuildingData data;
 
     private GridManager grid;
@@ -52,8 +50,8 @@ public abstract class Building : SelectableDamageableEntity
 
         spriteRenderer.drawMode = SpriteDrawMode.Sliced;
         spriteRenderer.size = new Vector2(
-            data.FootprintSize.x * cellSize * VisualScale,
-            data.FootprintSize.y * cellSize * VisualScale
+            data.FootprintSize.x * cellSize,
+            data.FootprintSize.y * cellSize
         );
 
         if (bodyCollider != null)

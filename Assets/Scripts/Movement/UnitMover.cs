@@ -250,12 +250,11 @@ public class UnitMover : MonoBehaviour
 
                 if (path == null || path.Count == 0)
                 {
-                    // Another unit may temporarily cut across the route. Wait until it moves and
-                    // ask A* again instead of pushing directly through its collider.
-                    yield return new WaitForSeconds(RepathDelay);
-                    path = FindPathIgnoringSelf(grid, targetCell, clearance);
-                    index = 0;
-                    continue;
+                    // Another unit may be permanently blocking the route now. Hand off to
+                    // WaitForPathRoutine's own wait-and-retry-until-found loop instead of
+                    // duplicating it here.
+                    yield return WaitForPathRoutine(targetCell, grid, moveSpeed, clearance);
+                    yield break;
                 }
 
                 yield return new WaitForFixedUpdate();

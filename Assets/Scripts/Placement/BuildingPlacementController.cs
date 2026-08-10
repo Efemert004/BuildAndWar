@@ -3,8 +3,6 @@ using UnityEngine.EventSystems;
 
 public class BuildingPlacementController : Singleton<BuildingPlacementController>
 {
-    private const float VisualScale = 1f;
-
     private BuildingData pendingData;
     private PlacementGhost ghost;
     private Camera mainCamera;
@@ -34,8 +32,8 @@ public class BuildingPlacementController : Singleton<BuildingPlacementController
 
         GridManager grid = GameManager.Instance.Grid;
         Vector2 worldSize = new Vector2(
-            data.FootprintSize.x * grid.cellSize * VisualScale,
-            data.FootprintSize.y * grid.cellSize * VisualScale
+            data.FootprintSize.x * grid.cellSize,
+            data.FootprintSize.y * grid.cellSize
         );
 
         ghost.Setup(data.Icon, worldSize);
