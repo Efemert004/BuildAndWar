@@ -35,8 +35,8 @@ public class UnitMoverTests
 
         while (mover.IsMoving && elapsed < timeout)
         {
-            elapsed += Time.deltaTime;
-            yield return null;
+            elapsed += Time.fixedDeltaTime;
+            yield return new WaitForFixedUpdate();
         }
 
         Assert.IsFalse(mover.IsMoving);
@@ -135,8 +135,8 @@ public class UnitMoverTests
 
         while (mover.IsMoving && elapsed < timeout)
         {
-            elapsed += Time.deltaTime;
-            yield return null;
+            elapsed += Time.fixedDeltaTime;
+            yield return new WaitForFixedUpdate();
         }
 
         Assert.IsFalse(mover.IsMoving);
